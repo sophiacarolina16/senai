@@ -1,0 +1,3255 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pesca Mundial — Enciclopédia Viva</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-display: 'Fredoka', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    body {
+      font-family: var(--font-body);
+      margin: 0;
+      padding: 0;
+      background-color: #09131f;
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, .font-display {
+      font-family: var(--font-display);
+    }
+
+    /* Custom Scrollbar for Encyclopedia */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.5);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(56, 189, 248, 0.4);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(56, 189, 248, 0.7);
+    }
+
+    /* Game Canvas Wrapper */
+    #game-wrapper {
+      position: relative;
+      width: 100%;
+      height: 62vh;
+      min-height: 410px;
+      max-height: 640px;
+      border-radius: 1.5rem;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+      cursor: pointer;
+    }
+    canvas#gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Tactile Game Buttons */
+    .btn-tactile {
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .btn-tactile:active {
+      transform: translateY(2px) scale(0.97);
+    }
+
+    /* Animations */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .animate-float {
+      animation: floatSlow 3s ease-in-out infinite;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.88) translateY(14px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.5); }
+      70% { transform: scale(1); box-shadow: 0 0 0 12px rgba(56, 189, 248, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+    }
+    .pulse-cta {
+      animation: pulseRing 2s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-slate-100">
+
+  <!-- TOP HEADER BAR -->
+  <header class="w-full max-w-6xl mx-auto px-3 sm:px-6 pt-3 pb-2 flex flex-wrap items-center justify-between gap-2 z-20">
+    <!-- Logo & Title -->
+    <div class="flex items-center gap-2.5">
+      <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/25 border border-cyan-300/30">
+        <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z"/>
+          <path d="M18 12v.5"/>
+          <path d="M16 17.93a9.77 9.77 0 0 1 0-11.86"/>
+          <path d="M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white leading-none">Pesca Mundial</h1>
+        <p class="text-[11px] sm:text-xs text-cyan-300/80 font-medium">Explore Rios, Mares & Vida Real</p>
+      </div>
+    </div>
+
+    <!-- Stats & Encyclopedia Button -->
+    <div class="flex items-center gap-1.5 sm:gap-2.5 flex-wrap justify-end">
+      <!-- Money Wallet Pill -->
+      <div class="flex items-center gap-1.5 bg-emerald-950/90 border border-emerald-500/40 px-3 py-1.5 rounded-2xl text-xs sm:text-sm shadow-md">
+        <span>💰</span>
+        <span id="stat-money" class="font-extrabold text-emerald-300">R$ 0</span>
+      </div>
+
+      <!-- Market Stall Button -->
+      <button id="btn-market" onclick="openMarketModal()" class="btn-tactile px-3 py-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center gap-1.5 shadow-lg shadow-emerald-500/20">
+        <span>🏪</span>
+        <span class="hidden sm:inline">Barraquinha</span>
+        <span id="badge-stall-count" class="bg-slate-950/20 px-1.5 py-0.5 rounded-lg text-[11px] font-black">0/6</span>
+      </button>
+
+      <!-- Upgrades & Boat Shop Button -->
+      <button id="btn-shop" onclick="openShopModal()" class="btn-tactile px-3 py-2 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400 text-white font-extrabold text-xs sm:text-sm flex items-center gap-1.5 shadow-lg shadow-sky-500/20">
+        <span>🚤</span>
+        <span class="hidden sm:inline">Loja & Barco</span>
+      </button>
+
+      <!-- Sound Toggle -->
+      <button id="btn-sound" title="Alternar Som" class="btn-tactile p-2 rounded-2xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 flex items-center justify-center shadow-md">
+        <svg id="icon-sound-on" class="w-4 h-4 sm:w-5 sm:h-5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg id="icon-sound-off" class="w-4 h-4 sm:w-5 sm:h-5 text-slate-500 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+      </button>
+
+      <!-- Encyclopedia Button -->
+      <button id="btn-encyclopedia" class="btn-tactile px-3 sm:px-4 py-2 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-lg shadow-amber-500/20">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+          <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+        </svg>
+        <span class="hidden md:inline">Enciclopédia</span>
+        <span id="badge-species-mobile" class="bg-slate-950/20 px-1.5 py-0.5 rounded-lg text-[11px] font-extrabold">0/200</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- LOCATION & ENVIRONMENT SELECTOR BAR -->
+  <section class="w-full max-w-6xl mx-auto px-3 sm:px-6 mb-2.5 z-10">
+    <div class="bg-slate-900/90 backdrop-blur-md border border-slate-800 rounded-2xl p-2 sm:p-2.5 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5 shadow-xl">
+      
+      <!-- Water Type Toggle: RIO vs MAR -->
+      <div class="flex items-center bg-slate-950/90 p-1 rounded-xl border border-slate-800/90 shrink-0">
+        <button id="btn-env-rio" onclick="setEnvironment('rio')" class="btn-tactile flex-1 sm:flex-initial px-4 py-1.5 rounded-lg font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all bg-emerald-500 text-slate-950 shadow-md">
+          <span>🏞️</span>
+          <span>Rio (Água Doce)</span>
+        </button>
+        <button id="btn-env-mar" onclick="setEnvironment('mar')" class="btn-tactile flex-1 sm:flex-initial px-4 py-1.5 rounded-lg font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all text-slate-400 hover:text-white">
+          <span id="env-mar-lock">🔒</span>
+          <span>Mar (Barco)</span>
+        </button>
+      </div>
+
+      <!-- World Regions Selector (Scrollable horizontally on mobile) -->
+      <div id="region-selector" class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0 no-scrollbar">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN INTERACTIVE FISHING STAGE -->
+  <main class="w-full max-w-6xl mx-auto px-3 sm:px-6 flex-1 flex flex-col justify-center">
+    <div id="game-wrapper">
+      <canvas id="gameCanvas"></canvas>
+
+      <!-- Floating Location Info Pill (Top Left inside Canvas) -->
+      <div class="absolute top-3 left-3 sm:top-4 sm:left-4 pointer-events-none flex flex-col gap-1.5 max-w-[75%]">
+        <div class="inline-flex items-center gap-2 bg-slate-950/70 backdrop-blur-md border border-white/15 px-3 py-1.5 rounded-2xl shadow-lg">
+          <span id="hud-region-flag" class="text-lg">🇧🇷</span>
+          <div>
+            <div id="hud-location-title" class="text-xs sm:text-sm font-bold text-white leading-tight">Bacia Amazônica</div>
+            <div id="hud-location-sub" class="text-[10px] sm:text-xs text-cyan-300 font-medium">América do Sul • Rio Tropical</div>
+          </div>
+        </div>
+        <!-- Species Progress in Current Spot -->
+        <div class="inline-flex items-center gap-2 bg-slate-950/60 backdrop-blur-sm border border-white/10 px-2.5 py-1 rounded-xl text-[11px] text-slate-200 w-fit">
+          <span>Espécies locais:</span>
+          <span id="hud-local-progress" class="font-bold text-amber-300">0/3 descobertas</span>
+        </div>
+      </div>
+
+      <!-- Floating Toast Message (Top Right inside Canvas) -->
+      <div id="game-toast" class="absolute top-3 right-3 sm:top-4 sm:right-4 pointer-events-none transition-all duration-300 opacity-0 translate-y-[-8px]">
+        <div class="bg-slate-900/90 backdrop-blur-md border border-cyan-400/40 text-cyan-100 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-semibold shadow-xl">
+          <span id="game-toast-text">Linha lançada!</span>
+        </div>
+      </div>
+
+      <!-- Center Dynamic Prompt / Helper Badge -->
+      <div id="canvas-prompt" class="absolute bottom-20 left-1/2 -translate-x-1/2 pointer-events-none text-center w-full px-4">
+        <div id="canvas-prompt-pill" class="inline-flex items-center gap-2 bg-slate-950/80 backdrop-blur-md border border-white/20 px-4 py-2 rounded-full text-xs sm:text-sm font-bold text-white shadow-2xl">
+          <span id="canvas-prompt-icon" class="text-base">🎣</span>
+          <span id="canvas-prompt-text">Toque na água ou aperte ESPAÇO para lançar a isca!</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM ACTION CONTROLS (Outside Canvas, tactile & mobile-friendly) -->
+    <div class="mt-3 mb-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <!-- Difficulty Legend -->
+      <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 text-[11px] sm:text-xs text-slate-400 bg-slate-900/70 border border-slate-800/80 px-3 py-2 rounded-2xl w-full sm:w-auto">
+        <span class="font-semibold text-slate-300">Raridade:</span>
+        <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">★ Fácil</span>
+        <span class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/30">★★ Médio</span>
+        <span class="px-2 py-0.5 rounded-md bg-purple-500/15 text-purple-300 border border-purple-500/30">★★★ Difícil</span>
+        <span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30">★★★★ Lendário</span>
+      </div>
+
+      <!-- Main Primary Action Button (For Mobile / Desktop Mouse Play) -->
+      <button id="btn-main-action" class="btn-tactile pulse-cta w-full sm:w-auto min-w-[240px] py-3.5 px-7 rounded-2xl bg-gradient-to-r from-cyan-500 via-sky-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-extrabold text-sm sm:text-base tracking-wide shadow-xl shadow-cyan-500/25 flex items-center justify-center gap-2.5 border border-cyan-300/50">
+        <span id="btn-action-icon" class="text-xl">🎣</span>
+        <span id="btn-action-label">LANÇAR LINHA</span>
+      </button>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: FISH CAUGHT & REAL-LIFE BIOLOGY CARD                         -->
+  <!-- ===================================================================== -->
+  <div id="catch-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-slate-950/80 backdrop-blur-md">
+    <div id="catch-modal-card" class="animate-pop relative w-full max-w-lg bg-gradient-to-b from-slate-900 to-slate-950 border border-slate-700/90 rounded-3xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+      
+      <!-- Top Celebration Header with Prominent Close 'X' Button -->
+      <div id="catch-header-bg" class="relative px-12 pt-5 pb-4 text-center border-b border-white/10 bg-gradient-to-r from-cyan-900/60 via-blue-900/60 to-indigo-900/60">
+        <button id="btn-close-catch-x" onclick="closeCatchModal(true)" title="Fechar ficha de captura" aria-label="Fechar" class="btn-tactile absolute top-3.5 right-3.5 w-10 h-10 rounded-2xl bg-slate-950/75 hover:bg-rose-500 text-slate-200 hover:text-white border border-white/20 flex items-center justify-center text-base font-black shadow-lg z-10">
+          ✕
+        </button>
+
+        <div id="catch-new-badge" class="hidden inline-block mb-1.5 px-3 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[11px] font-black uppercase tracking-wider shadow-md">
+          ✨ Nova Espécie Descoberta!
+        </div>
+        <div id="catch-record-badge" class="hidden inline-block mb-1.5 px-3 py-0.5 rounded-full bg-emerald-400 text-slate-950 text-[11px] font-black uppercase tracking-wider shadow-md">
+          🏆 Novo Recorde de Peso!
+        </div>
+        <div id="catch-stars" class="text-sm sm:text-base font-bold tracking-widest mb-0.5 text-amber-300">★★★ Difícil</div>
+        <h2 id="catch-name" class="text-2xl sm:text-3xl font-bold text-white leading-tight">Pirarucu</h2>
+        <p id="catch-scientific" class="text-xs sm:text-sm italic text-cyan-200/80">Arapaima gigas</p>
+      </div>
+
+      <!-- Scrollable Body -->
+      <div class="p-5 overflow-y-auto space-y-4">
+        <!-- Procedural Fish Illustration Showcase -->
+        <div class="relative w-full h-40 rounded-2xl bg-gradient-to-b from-sky-950/70 to-slate-950 border border-cyan-500/20 flex items-center justify-center overflow-hidden shadow-inner">
+          <canvas id="catchFishCanvas" width="360" height="150" class="w-full h-full object-contain"></canvas>
+          <div class="absolute bottom-2.5 right-3 bg-slate-950/80 border border-white/10 px-2.5 py-1 rounded-xl text-[11px] text-slate-300">
+            Habitat: <span id="catch-habitat-tag" class="font-bold text-cyan-300">Rio • América do Sul</span>
+          </div>
+        </div>
+
+        <!-- Weight & Size Metrics -->
+        <div class="grid grid-cols-3 gap-2.5 text-center">
+          <div class="bg-slate-800/70 border border-slate-700/70 p-2.5 rounded-2xl">
+            <div class="text-[11px] text-slate-400">Peso Capturado</div>
+            <div id="catch-weight" class="text-sm sm:text-base font-extrabold text-white mt-0.5">48.5 kg</div>
+          </div>
+          <div class="bg-slate-800/70 border border-slate-700/70 p-2.5 rounded-2xl">
+            <div class="text-[11px] text-slate-400">Comprimento</div>
+            <div id="catch-length" class="text-sm sm:text-base font-extrabold text-cyan-300 mt-0.5">185 cm</div>
+          </div>
+          <div class="bg-slate-800/70 border border-slate-700/70 p-2.5 rounded-2xl">
+            <div class="text-[11px] text-slate-400">Conservação</div>
+            <div id="catch-status" class="text-xs sm:text-sm font-bold text-amber-300 mt-0.5">Vulnerável</div>
+          </div>
+        </div>
+
+        <!-- Real-Life Biology Box -->
+        <div class="bg-slate-800/50 border border-slate-700/80 rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center gap-2 text-cyan-300 font-bold text-xs sm:text-sm uppercase tracking-wider">
+            <span>🔬</span>
+            <span>Biologia & Vida Real</span>
+          </div>
+          <p id="catch-bio" class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+            Descrição biológica detalhada do peixe na natureza.
+          </p>
+          <div class="pt-2 border-t border-slate-700/70 flex items-start gap-2.5">
+            <span class="text-base mt-0.5">💡</span>
+            <p class="text-xs text-amber-200/90 leading-relaxed">
+              <strong class="text-amber-300">Curiosidade:</strong> <span id="catch-fact">Fato curioso sobre o peixe.</span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Buttons -->
+      <div class="p-4 border-t border-slate-800 bg-slate-900/95 flex flex-wrap items-center justify-between gap-2">
+        <button id="btn-catch-to-stall" onclick="sendLastCatchToStall()" class="btn-tactile flex-1 py-3 px-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-500/20">
+          🏪 Colocar na Barraquinha (<span id="catch-sell-value">R$ 25</span>)
+        </button>
+        <button onclick="openEncyclopediaFromCatch()" class="btn-tactile py-3 px-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs sm:text-sm border border-slate-700">
+          Bio 📖
+        </button>
+        <button onclick="closeCatchModal(true)" class="btn-tactile py-3 px-4 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 font-bold text-xs sm:text-sm border border-rose-500/40">
+          ✕
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: FISH MARKET STALL (BARRAQUINHA DE PEIXES EM TEMPO REAL)      -->
+  <!-- ===================================================================== -->
+  <div id="market-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-5 bg-slate-950/85 backdrop-blur-md">
+    <div class="animate-pop w-full max-w-4xl bg-slate-900 border border-slate-700 rounded-3xl shadow-2xl overflow-hidden h-[88vh] flex flex-col">
+      <!-- Header -->
+      <div class="px-5 py-3.5 bg-gradient-to-r from-emerald-950 via-slate-950 to-teal-950 border-b border-slate-800 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-xl">🏪</div>
+          <div>
+            <h2 class="text-lg sm:text-2xl font-bold text-white leading-tight">Barraquinha do Pescador</h2>
+            <p class="text-xs text-emerald-300/80">Exponha seus peixes no balcão — clientes passam e compram conforme o tempo passa!</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="bg-slate-900 px-3.5 py-1.5 rounded-xl border border-emerald-500/40 text-xs font-extrabold text-emerald-300">
+            Saldo: <span id="market-money-display">R$ 0</span>
+          </div>
+          <button onclick="closeMarketModal()" aria-label="Fechar Barraquinha" class="btn-tactile w-10 h-10 rounded-2xl bg-slate-800 hover:bg-rose-500 text-slate-200 hover:text-white border border-slate-700 flex items-center justify-center text-base font-black">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Market Content -->
+      <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5">
+        <!-- Customer Live Activity Banner -->
+        <div class="bg-slate-950/80 border border-emerald-500/30 rounded-2xl p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="text-2xl">🚶‍♂️</span>
+            <div>
+              <div id="market-customer-status" class="text-xs sm:text-sm font-bold text-white">Clientes observando a vitrine...</div>
+              <div class="text-[11px] text-slate-400">Peixes expostos recebem ofertas automáticas a cada poucos segundos (mesmo enquanto você pesca!).</div>
+            </div>
+          </div>
+          <div class="text-xs font-bold text-amber-300 bg-amber-500/10 border border-amber-500/30 px-3 py-1 rounded-xl shrink-0">
+            Vitrine: <span id="market-stall-slots-label">0 / 6</span>
+          </div>
+        </div>
+
+        <!-- Active Stall Display Slots -->
+        <div>
+          <h3 class="text-sm font-bold text-emerald-300 uppercase tracking-wider mb-2.5">🧊 Balcão de Exposição (À Venda Agora)</h3>
+          <div id="market-stall-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Cooler / Inventory of Caught Fish -->
+        <div>
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="text-sm font-bold text-cyan-300 uppercase tracking-wider">🎒 Seu Balde de Peixes (<span id="market-inv-count">0</span>)</h3>
+            <button onclick="fillStallFromInventory()" class="btn-tactile px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-bold">
+              Expor Todos no Balcão ⬆️
+            </button>
+          </div>
+          <div id="market-inventory-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: EQUIPMENT & BOAT SHOP (LOJA DE VARAS, EQUIPAMENTOS E BARCO)  -->
+  <!-- ===================================================================== -->
+  <div id="shop-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-5 bg-slate-950/85 backdrop-blur-md">
+    <div class="animate-pop w-full max-w-4xl bg-slate-900 border border-slate-700 rounded-3xl shadow-2xl overflow-hidden h-[88vh] flex flex-col">
+      <!-- Header -->
+      <div class="px-5 py-3.5 bg-gradient-to-r from-sky-950 via-slate-950 to-indigo-950 border-b border-slate-800 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-xl">🚤</div>
+          <div>
+            <h2 class="text-lg sm:text-2xl font-bold text-white leading-tight">Estaleiro & Loja de Pesca</h2>
+            <p class="text-xs text-sky-300/80">Melhore sua vara, linha, isca e compre embarcações para navegar o mundo!</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="bg-slate-900 px-3.5 py-1.5 rounded-xl border border-emerald-500/40 text-xs font-extrabold text-emerald-300">
+            Saldo: <span id="shop-money-display">R$ 0</span>
+          </div>
+          <button onclick="closeShopModal()" aria-label="Fechar Loja" class="btn-tactile w-10 h-10 rounded-2xl bg-slate-800 hover:bg-rose-500 text-slate-200 hover:text-white border border-slate-700 flex items-center justify-center text-base font-black">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Shop Body -->
+      <div id="shop-content" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: ENCYCLOPEDIA / FISH COLLECTION & BIOPEDIA (200 SPECIES)      -->
+  <!-- ===================================================================== -->
+  <div id="encyclopedia-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-5 bg-slate-950/85 backdrop-blur-md">
+    <div class="animate-pop w-full max-w-5xl bg-slate-900 border border-slate-700 rounded-3xl shadow-2xl overflow-hidden h-[90vh] flex flex-col">
+      
+      <!-- Header -->
+      <div class="px-5 py-3.5 bg-slate-950/80 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-xl">📖</div>
+          <div>
+            <h2 class="text-lg sm:text-2xl font-bold text-white leading-tight">Enciclopédia Ictiológica (200 Espécies)</h2>
+            <p class="text-xs text-slate-400">Pesquise, filtre e abra a ficha biológica de qualquer espécie</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="bg-slate-800 px-3.5 py-1.5 rounded-xl border border-slate-700 text-xs font-bold text-amber-300">
+            Progresso: <span id="ency-progress-text">0 / 200</span>
+          </div>
+          <button onclick="closeEncyclopedia()" title="Fechar Enciclopédia" aria-label="Fechar Enciclopédia" class="btn-tactile w-10 h-10 rounded-2xl bg-slate-800 hover:bg-rose-500 text-slate-200 hover:text-white border border-slate-700 flex items-center justify-center text-base font-black shadow-md">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Search & Filter Bar -->
+      <div class="px-5 py-2.5 bg-slate-900 border-b border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 text-xs">
+        <!-- Search Input -->
+        <div class="relative flex-1 max-w-xs">
+          <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">🔍</span>
+          <input id="ency-search-input" type="text" placeholder="Buscar peixe ou região..." oninput="handleEncyclopediaSearch(this.value)" class="w-full pl-8 pr-8 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-cyan-400 text-xs" />
+          <button id="ency-clear-search" onclick="clearEncyclopediaSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white font-bold">✕</button>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <button onclick="filterEncyclopedia('all')" data-filter="all" class="ency-filter-btn px-3 py-1.5 rounded-xl font-bold bg-cyan-500 text-slate-950 shrink-0">Todos (200)</button>
+          <button onclick="filterEncyclopedia('rio')" data-filter="rio" class="ency-filter-btn px-3 py-1.5 rounded-xl font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 shrink-0">🏞️ Rios</button>
+          <button onclick="filterEncyclopedia('mar')" data-filter="mar" class="ency-filter-btn px-3 py-1.5 rounded-xl font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 shrink-0">🌊 Mares</button>
+          <button onclick="filterEncyclopedia('caught')" data-filter="caught" class="ency-filter-btn px-3 py-1.5 rounded-xl font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 shrink-0">✅ Capturados</button>
+          <button onclick="filterEncyclopedia('legendary')" data-filter="legendary" class="ency-filter-btn px-3 py-1.5 rounded-xl font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 shrink-0">★★★★ Lendários</button>
+        </div>
+      </div>
+
+      <!-- Content Split: Fish Grid + Optional Selected Fish Bio Inspector -->
+      <div class="relative flex-1 overflow-hidden flex flex-col md:flex-row">
+        
+        <!-- Left: Grid of Fish Cards (Always visible & easy to browse) -->
+        <div id="ency-grid" class="flex-1 p-4 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 content-start">
+          <!-- Dynamically populated -->
+        </div>
+
+        <!-- Right / Overlay: Detailed Biology Panel (Can be closed with 'X' to browse freely) -->
+        <div id="ency-detail-panel" class="hidden absolute inset-0 md:static md:w-[370px] z-20 bg-slate-950/95 md:bg-slate-950/90 border-t md:border-t-0 md:border-l border-slate-800 p-5 overflow-y-auto flex-col justify-between">
+          <div id="ency-detail-content">
+            <!-- Populated when a fish is clicked -->
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       3. REAL-LIFE FISH DATABASE (200 Species across 6 Regions & 2 Environments)
+       ========================================================================== */
+    const BASE_FISH_DATABASE = [
+      // --- AMÉRICA DO SUL (RIO) ---
+      {
+        id: 'piranha_vermelha',
+        name: 'Piranha-vermelha',
+        scientific: 'Pygocentrus nattereri',
+        region: 'south_america',
+        env: 'rio',
+        difficulty: 1,
+        minWeight: 0.4, maxWeight: 3.5,
+        minLength: 18, maxLength: 35,
+        status: 'Pouco Preocupante',
+        bodyShape: 'disc',
+        colors: { primary: '#64748b', belly: '#ef4444', fin: '#dc2626', stripe: '#334155' },
+        bio: 'Peixe carnívoro nativo das bacias Amazônica, do Prata e do São Francisco. Possui mandíbulas extremamente musculosas e dentes triangulares interligados que cortam carne com precisão.',
+        fact: 'Apesar da fama cinematográfica, piranhas raramente atacam animais grandes vivos, atuando principalmente como importantes limpadoras dos rios ao comer peixes doentes ou mortos.'
+      },
+      {
+        id: 'tucunare_acu',
+        name: 'Tucunaré-açu',
+        scientific: 'Cichla temensis',
+        region: 'south_america',
+        env: 'rio',
+        difficulty: 3,
+        minWeight: 3.0, maxWeight: 13.0,
+        minLength: 50, maxLength: 99,
+        status: 'Pouco Preocupante',
+        bodyShape: 'bass',
+        colors: { primary: '#eab308', belly: '#fef08a', fin: '#ea580c', stripe: '#1e293b' },
+        bio: 'Um dos maiores ciclídeos do mundo e predador de emboscada diurno típico de águas calmas da Amazônia. Apresenta três barras verticais escuras e um ocelo brilhante na nadadeira caudal.',
+        fact: 'O ocelo redondo na cauda imita um olho para confundir predadores maiores, fazendo-os atacar a parte traseira em vez da cabeça.'
+      },
+      {
+        id: 'pirarucu',
+        name: 'Pirarucu',
+        scientific: 'Arapaima gigas',
+        region: 'south_america',
+        env: 'rio',
+        difficulty: 4,
+        minWeight: 45.0, maxWeight: 200.0,
+        minLength: 160, maxLength: 300,
+        status: 'Dados Insuficientes (Protegido)',
+        bodyShape: 'elongated',
+        colors: { primary: '#475569', belly: '#e11d48', fin: '#be123c', stripe: '#f43f5e' },
+        bio: 'Conhecido como o "gigante da Amazônia", é um dos maiores peixes de água doce do planeta. Suas escamas grandes possuem bordas avermelhadas e estrutura mineralizada ultra-resistente.',
+        fact: 'O pirarucu possui respiração aérea obrigatória: ele precisa subir à superfície a cada 10 a 20 minutos para engolir ar atmosférico usando sua bexiga natatória modificada como pulmão.'
+      },
+
+      // --- AMÉRICA DO SUL (MAR) ---
+      {
+        id: 'peixe_frade',
+        name: 'Peixe-anjo-francês',
+        scientific: 'Pomacanthus paru',
+        region: 'south_america',
+        env: 'mar',
+        difficulty: 1,
+        minWeight: 0.6, maxWeight: 2.2,
+        minLength: 22, maxLength: 41,
+        status: 'Pouco Preocupante',
+        bodyShape: 'disc',
+        colors: { primary: '#1e293b', belly: '#334155', fin: '#facc15', stripe: '#fde047' },
+        bio: 'Habitante comum de recifes de coral no Atlântico Ocidental, do Caribe ao Brasil. Seu corpo comprimido lateralmente exibe escamas escuras contornadas por arcos dourados vibrantes.',
+        fact: 'Quando jovens, atuam como "peixes-limpadores", removendo parasitas da pele de raias, garoupas e tartarugas marinhas.'
+      },
+      {
+        id: 'robalo_flecha',
+        name: 'Robalo-flecha',
+        scientific: 'Centropomus undecimalis',
+        region: 'south_america',
+        env: 'mar',
+        difficulty: 2,
+        minWeight: 2.0, maxWeight: 18.0,
+        minLength: 45, maxLength: 120,
+        status: 'Pouco Preocupante',
+        bodyShape: 'sleek',
+        colors: { primary: '#94a3b8', belly: '#f8fafc', fin: '#facc15', stripe: '#0f172a' },
+        bio: 'Predador costeiro e estuarino muito apreciado no litoral brasileiro. Reconhecido pela linha lateral negra bem marcada que vai das brânquias até a cauda.',
+        fact: 'O robalo-flecha é hermafrodita protândrico: todos nascem machos e, ao atingirem cerca de 50 a 70 cm, muitos transformam-se em fêmeas.'
+      },
+      {
+        id: 'mero_atlantico',
+        name: 'Mero-gigante',
+        scientific: 'Epinephelus itajara',
+        region: 'south_america',
+        env: 'mar',
+        difficulty: 4,
+        minWeight: 60.0, maxWeight: 360.0,
+        minLength: 130, maxLength: 250,
+        status: 'Vulnerável',
+        bodyShape: 'heavy',
+        colors: { primary: '#78350f', belly: '#b45309', fin: '#451a03', stripe: '#292524' },
+        bio: 'O maior peixe ósseo de recife do Atlântico Sul. Vive em naufrágios, cavernas submersas e manguezais profundos, alimentando-se de crustáceos, polvos e peixes.',
+        fact: 'Sua pesca é rigorosamente proibida no Brasil para proteger a espécie, que cresce lentamente e pode viver mais de 37 anos.'
+      },
+
+      // --- AMÉRICA DO NORTE (RIO) ---
+      {
+        id: 'truta_arco_iris',
+        name: 'Truta-arco-íris',
+        scientific: 'Oncorhynchus mykiss',
+        region: 'north_america',
+        env: 'rio',
+        difficulty: 1,
+        minWeight: 0.8, maxWeight: 6.5,
+        minLength: 30, maxLength: 75,
+        status: 'Pouco Preocupante',
+        bodyShape: 'sleek',
+        colors: { primary: '#475569', belly: '#e2e8f0', fin: '#f472b6', stripe: '#ec4899' },
+        bio: 'Nativa dos rios frios e oxigenados da América do Norte que deságuam no Pacífico. Possui uma faixa rosada iridescente ao longo dos flancos e dezenas de pintas pretas.',
+        fact: 'Algumas populações chamadas de "Steelhead" migram para o oceano por alguns anos e retornam aos rios de origem apenas para desovar.'
+      },
+      {
+        id: 'salmao_rei',
+        name: 'Salmão-rei (Chinook)',
+        scientific: 'Oncorhynchus tshawytscha',
+        region: 'north_america',
+        env: 'rio',
+        difficulty: 3,
+        minWeight: 6.0, maxWeight: 45.0,
+        minLength: 70, maxLength: 145,
+        status: 'Pouco Preocupante',
+        bodyShape: 'sleek',
+        colors: { primary: '#0f766e', belly: '#cbd5e1', fin: '#be123c', stripe: '#991b1b' },
+        bio: 'A maior de todas as espécies de salmão do Pacífico. Nasce em rios de água doce, cresce no oceano e realiza uma migração épica rio acima contra corredeiras e cachoeiras.',
+        fact: 'Ele encontra o exato riacho onde nasceu graças a uma memória olfativa extraordinária que detecta assinaturas químicas da água.'
+      },
+      {
+        id: 'esturjao_branco',
+        name: 'Esturjão-branco',
+        scientific: 'Acipenser transmontanus',
+        region: 'north_america',
+        env: 'rio',
+        difficulty: 4,
+        minWeight: 80.0, maxWeight: 500.0,
+        minLength: 200, maxLength: 450,
+        status: 'Pouco Preocupante',
+        bodyShape: 'shark',
+        colors: { primary: '#64748b', belly: '#f1f5f9', fin: '#475569', stripe: '#cbd5e1' },
+        bio: 'Um verdadeiro fóssil vivo cuja linhagem existe há mais de 175 milhões de anos. Em vez de escamas comuns, seu corpo é protegido por fileiras de placas ósseas chamadas escudos.',
+        fact: 'Pode ultrapassar os 100 anos de idade e usa quatro barbilhos sensoriais abaixo do focinho para detectar alimento no fundo lamacento sem precisar enxergar.'
+      },
+
+      // --- AMÉRICA DO NORTE (MAR) ---
+      {
+        id: 'garibaldi',
+        name: 'Peixe-garibaldi',
+        scientific: 'Hypsypops rubicundus',
+        region: 'north_america',
+        env: 'mar',
+        difficulty: 1,
+        minWeight: 0.4, maxWeight: 1.5,
+        minLength: 20, maxLength: 36,
+        status: 'Pouco Preocupante',
+        bodyShape: 'disc',
+        colors: { primary: '#f97316', belly: '#fb923c', fin: '#ea580c', stripe: '#fed7aa' },
+        bio: 'Peixe-donzela de coloração laranja-fogo inconfundível que habita as florestas de algas gigantes (kelp) da costa da Califórnia e Baja California.',
+        fact: 'É o peixe marinho oficial do estado da Califórnia e os machos cultivam cuidadosamente pequenos jardins de algas vermelhas para atrair fêmeas.'
+      },
+      {
+        id: 'linguado_pacifico',
+        name: 'Alabote-do-Pacífico',
+        scientific: 'Hippoglossus stenolepis',
+        region: 'north_america',
+        env: 'mar',
+        difficulty: 3,
+        minWeight: 12.0, maxWeight: 160.0,
+        minLength: 90, maxLength: 220,
+        status: 'Pouco Preocupante',
+        bodyShape: 'flat',
+        colors: { primary: '#713f12', belly: '#fefce8', fin: '#854d0e', stripe: '#422006' },
+        bio: 'Um dos maiores peixes chatos do planeta. Passa a vida adulta repousando sobre o fundo arenoso do Pacífico Norte perfeitamente camuflado.',
+        fact: 'Ele nasce com um olho de cada lado da cabeça como um peixe comum, mas durante o crescimento o olho esquerdo migra fisicamente para o lado direito!'
+      },
+      {
+        id: 'tubarao_branco',
+        name: 'Grande Tubarão-branco',
+        scientific: 'Carcharodon carcharias',
+        region: 'north_america',
+        env: 'mar',
+        difficulty: 4,
+        minWeight: 450.0, maxWeight: 1100.0,
+        minLength: 350, maxLength: 600,
+        status: 'Vulnerável',
+        bodyShape: 'shark',
+        colors: { primary: '#475569', belly: '#f8fafc', fin: '#334155', stripe: '#94a3b8' },
+        bio: 'O maior peixe predador macropredatório dos oceanos modernos. Possui corpo hidrodinâmico em forma de torpedo e fileiras de dentes serrilhados renováveis.',
+        fact: 'Por meio das Ampolas de Lorenzini em seu focinho, consegue detectar campos elétricos minúsculos gerados pelos batimentos cardíacos de suas presas.'
+      },
+
+      // --- EUROPA (RIO) ---
+      {
+        id: 'carpa_comum',
+        name: 'Carpa-comum',
+        scientific: 'Cyprinus carpio',
+        region: 'europe',
+        env: 'rio',
+        difficulty: 2,
+        minWeight: 2.0, maxWeight: 25.0,
+        minLength: 40, maxLength: 105,
+        status: 'Vulnerável (Nativa)',
+        bodyShape: 'heavy',
+        colors: { primary: '#b45309', belly: '#fde68a', fin: '#d97706', stripe: '#78350f' },
+        bio: 'Peixe robusto originário da bacia do rio Danúbio e mares Negro e Cáspio. Prefere rios lentos e lagos com vegetação abundante.',
+        fact: 'As carpas possuem excelente audição graças ao Aparelho de Weber, uma cadeia de ossículos que conecta a bexiga natatória ao ouvido interno.'
+      },
+      {
+        id: 'lucio_europeu',
+        name: 'Lúcio-europeu',
+        scientific: 'Esox lucius',
+        region: 'europe',
+        env: 'rio',
+        difficulty: 3,
+        minWeight: 3.0, maxWeight: 22.0,
+        minLength: 55, maxLength: 130,
+        status: 'Pouco Preocupante',
+        bodyShape: 'elongated',
+        colors: { primary: '#3f6212', belly: '#ecfccb', fin: '#ea580c', stripe: '#bef264' },
+        bio: 'Conhecido como o "lobo-d\'água" dos rios europeus. Seu corpo alongado verde-oliva com manchas claras oferece camuflagem perfeita entre juncos submersos.',
+        fact: 'Possui cerca de 700 dentes inclinados para trás que impedem que presas escorregadias escapem após o bote ultrarrápido.'
+      },
+      {
+        id: 'bagre_europeu',
+        name: 'Siluro-europeu (Wels)',
+        scientific: 'Silurus glanis',
+        region: 'europe',
+        env: 'rio',
+        difficulty: 4,
+        minWeight: 35.0, maxWeight: 180.0,
+        minLength: 150, maxLength: 280,
+        status: 'Pouco Preocupante',
+        bodyShape: 'elongated',
+        colors: { primary: '#334155', belly: '#94a3b8', fin: '#1e293b', stripe: '#475569' },
+        bio: 'O maior peixe exclusivamente de água doce da Europa. Não possui escamas e conta com dois longos barbilhos no maxilar superior.',
+        fact: 'Em alguns rios europeus, siluros gigantes aprenderam a sair parcialmente da água na margem para capturar pombos que bebem água.'
+      },
+
+      // --- EUROPA (MAR) ---
+      {
+        id: 'sardinha_europeia',
+        name: 'Sardinha-europeia',
+        scientific: 'Sardina pilchardus',
+        region: 'europe',
+        env: 'mar',
+        difficulty: 1,
+        minWeight: 0.08, maxWeight: 0.25,
+        minLength: 15, maxLength: 27,
+        status: 'Pouco Preocupante',
+        bodyShape: 'sleek',
+        colors: { primary: '#0284c7', belly: '#f8fafc', fin: '#94a3b8', stripe: '#38bdf8' },
+        bio: 'Pequeno peixe pelágico que forma cardumes gigantescos no Mediterrâneo e Atlântico Nordeste, sustentando toda a cadeia alimentar marinha.',
+        fact: 'Quando ameaçados por golfinhos ou atuns, milhares de sardinhas nadam em sincronia formando uma "esfera defensiva" para confundir os predadores.'
+      },
+      {
+        id: 'espadarte',
+        name: 'Espadarte',
+        scientific: 'Xiphias gladius',
+        region: 'europe',
+        env: 'mar',
+        difficulty: 3,
+        minWeight: 45.0, maxWeight: 320.0,
+        minLength: 170, maxLength: 380,
+        status: 'Quase Ameaçada',
+        bodyShape: 'sword',
+        colors: { primary: '#1e3a8a', belly: '#e2e8f0', fin: '#172554', stripe: '#3b82f6' },
+        bio: 'Predador oceânico veloz caracterizado pelo rostro longo e achatado em forma de espada. Ao contrário dos marlins, não possui dentes nem escamas na fase adulta.',
+        fact: 'Possui um órgão especial próximo aos olhos que aquece seu cérebro e retina em águas profundas e geladas, melhorando muito sua visão de caça.'
+      },
+      {
+        id: 'atum_rabilho',
+        name: 'Atum-rabilho-do-Atlântico',
+        scientific: 'Thunnus thynnus',
+        region: 'europe',
+        env: 'mar',
+        difficulty: 4,
+        minWeight: 120.0, maxWeight: 600.0,
+        minLength: 200, maxLength: 370,
+        status: 'Pouco Preocupante (Em recuperação)',
+        bodyShape: 'tuna',
+        colors: { primary: '#1d4ed8', belly: '#f1f5f9', fin: '#facc15', stripe: '#60a5fa' },
+        bio: 'Um dos peixes mais rápidos e poderosos dos oceanos, capaz de atravessar o Atlântico inteiro e entrar no Mediterrâneo para se reproduzir.',
+        fact: 'Diferente da maioria dos peixes de sangue frio, o atum-rabilho é endotérmico: mantém a temperatura de seus músculos acima da temperatura da água.'
+      },
+
+      // --- ÁSIA (RIO) ---
+      {
+        id: 'peixe_arqueiro',
+        name: 'Peixe-arqueiro',
+        scientific: 'Toxotes jaculatrix',
+        region: 'asia',
+        env: 'rio',
+        difficulty: 1,
+        minWeight: 0.15, maxWeight: 0.6,
+        minLength: 14, maxLength: 28,
+        status: 'Pouco Preocupante',
+        bodyShape: 'disc',
+        colors: { primary: '#e2e8f0', belly: '#f8fafc', fin: '#eab308', stripe: '#0f172a' },
+        bio: 'Habita manguezais e estuários do Sudeste Asiático. Possui listras verticais negras sobre um corpo prateado e olhos grandes voltados para cima.',
+        fact: 'Ele abate insetos pousados em galhos até 2 metros acima da água disparando um jato preciso com a boca e compensando a refração da luz!'
+      },
+      {
+        id: 'mahseer_dourado',
+        name: 'Mahseer-dourado',
+        scientific: 'Tor putitora',
+        region: 'asia',
+        env: 'rio',
+        difficulty: 3,
+        minWeight: 5.0, maxWeight: 42.0,
+        minLength: 65, maxLength: 180,
+        status: 'Em Perigo',
+        bodyShape: 'bass',
+        colors: { primary: '#d97706', belly: '#fef08a', fin: '#ef4444', stripe: '#f59e0b' },
+        bio: 'Conhecido como o "tigre dos rios do Himalaia", habita corredeiras rochosas da Ásia e exibe escamas enormes com brilho metálico dourado.',
+        fact: 'É considerado um peixe sagrado em vários templos fluviais da Índia, onde trechos inteiros de rios são protegidos como santuários.'
+      },
+      {
+        id: 'bagre_gigante_mekong',
+        name: 'Bagre-gigante-do-Mekong',
+        scientific: 'Pangasianodon gigas',
+        region: 'asia',
+        env: 'rio',
+        difficulty: 4,
+        minWeight: 90.0, maxWeight: 293.0,
+        minLength: 190, maxLength: 300,
+        status: 'Criticamente em Perigo',
+        bodyShape: 'heavy',
+        colors: { primary: '#64748b', belly: '#f1f5f9', fin: '#475569', stripe: '#94a3b8' },
+        bio: 'Detentor do recorde mundial de maior peixe estritamente de água doce já pesado oficialmente (293 kg na Tailândia). Endêmico da bacia do rio Mekong.',
+        fact: 'Apesar de seu tamanho colossal, na fase adulta não possui dentes nem barbilhos e alimenta-se exclusivamente de algas e plantas aquáticas.'
+      },
+
+      // --- ÁSIA (MAR) ---
+      {
+        id: 'peixe_palhaco',
+        name: 'Peixe-palhaço-ocelaris',
+        scientific: 'Amphiprion ocellaris',
+        region: 'asia',
+        env: 'mar',
+        difficulty: 1,
+        minWeight: 0.05, maxWeight: 0.15,
+        minLength: 8, maxLength: 11,
+        status: 'Pouco Preocupante',
+        bodyShape: 'disc',
+        colors: { primary: '#f97316', belly: '#fb923c', fin: '#ea580c', stripe: '#ffffff' },
+        bio: 'Pequeno peixe recifal do Indo-Pacífico famoso por suas três faixas brancas contornadas de preto e por viver em simbiose com anêmonas-do-mar.',
+        fact: 'Uma camada especial de muco em sua pele impede que os tentáculos venenosos da anêmona disparem seus ferrões contra ele.'
+      },
+      {
+        id: 'peixe_leao',
+        name: 'Peixe-leão-vermelho',
+        scientific: 'Pterois volitans',
+        region: 'asia',
+        env: 'mar',
+        difficulty: 2,
+        minWeight: 0.5, maxWeight: 1.4,
+        minLength: 25, maxLength: 38,
+        status: 'Pouco Preocupante',
+        bodyShape: 'lion',
+        colors: { primary: '#dc2626', belly: '#fef2f2', fin: '#f87171', stripe: '#ffffff' },
+        bio: 'Nativo dos recifes do Indo-Pacífico, exibe nadadeiras peitorais em forma de leque e longos espinhos dorsais listrados de vermelho e branco.',
+        fact: 'Seus espinhos dorsais, pélvicos e anais contêm glândulas de veneno usadas exclusivamente para defesa contra predadores.'
+      },
+      {
+        id: 'peixe_lua',
+        name: 'Peixe-lua-oceânico',
+        scientific: 'Mola mola',
+        region: 'asia',
+        env: 'mar',
+        difficulty: 4,
+        minWeight: 250.0, maxWeight: 1000.0,
+        minLength: 180, maxLength: 310,
+        status: 'Vulnerável',
+        bodyShape: 'sunfish',
+        colors: { primary: '#94a3b8', belly: '#e2e8f0', fin: '#64748b', stripe: '#cbd5e1' },
+        bio: 'O peixe ósseo mais pesado do mundo. Seu corpo parece apenas uma cabeça gigante sem cauda verdadeira, impulsionado por enormes nadadeiras dorsal e anal.',
+        fact: 'Uma única fêmea pode produzir até 300 milhões de ovos de uma só vez — mais do que qualquer outro vertebrado conhecido.'
+      },
+
+      // --- ÁFRICA (RIO) ---
+      {
+        id: 'tilapia_nilo',
+        name: 'Tilápia-do-Nilo',
+        scientific: 'Oreochromis niloticus',
+        region: 'africa',
+        env: 'rio',
+        difficulty: 1,
+        minWeight: 0.5, maxWeight: 4.3,
+        minLength: 25, maxLength: 60,
+        status: 'Pouco Preocupante',
+        bodyShape: 'disc',
+        colors: { primary: '#64748b', belly: '#cbd5e1', fin: '#f43f5e', stripe: '#334155' },
+        bio: 'Peixe nativo da bacia do rio Nilo e lagos da África Oriental. Extremamente adaptável, alimenta-se principalmente de fitoplâncton e algas.',
+        fact: 'É uma espécie com cuidado parental avançado: a fêmea incuba os ovos fertilizados e protege os filhotes recém-nascidos dentro da própria boca.'
+      },
+      {
+        id: 'peixe_tigre_golias',
+        name: 'Peixe-tigre-golias',
+        scientific: 'Hydrocynus goliath',
+        region: 'africa',
+        env: 'rio',
+        difficulty: 3,
+        minWeight: 12.0, maxWeight: 50.0,
+        minLength: 90, maxLength: 150,
+        status: 'Pouco Preocupante',
+        bodyShape: 'sleek',
+        colors: { primary: '#94a3b8', belly: '#f8fafc', fin: '#ef4444', stripe: '#1e293b' },
+        bio: 'O maior membro da família dos peixes-tigre africanos, nativo da bacia do rio Congo. Possui 32 dentes cônicos afiados visíveis mesmo com a boca fechada.',
+        fact: 'Sua musculatura poderosa e nadadeira caudal bifurcada permitem que nade com facilidade nas violentas corredeiras do rio Congo.'
+      },
+      {
+        id: 'perca_do_nilo',
+        name: 'Perca-do-Nilo',
+        scientific: 'Lates niloticus',
+        region: 'africa',
+        env: 'rio',
+        difficulty: 4,
+        minWeight: 30.0, maxWeight: 200.0,
+        minLength: 120, maxLength: 200,
+        status: 'Pouco Preocupante',
+        bodyShape: 'bass',
+        colors: { primary: '#64748b', belly: '#f1f5f9', fin: '#475569', stripe: '#facc15' },
+        bio: 'Predador gigante nativo dos rios Nilo, Congo, Níger e Lago Chade. Possui coloração prateada com reflexos azulados e olhos amarelos brilhantes.',
+        fact: 'Sua introdução no Lago Vitória na década de 1950 causou uma das maiores alterações ecológicas documentadas na história moderna.'
+      },
+
+      // --- ÁFRICA (MAR) ---
+      {
+        id: 'peixe_borboleta',
+        name: 'Peixe-borboleta-mascarado',
+        scientific: 'Chaetodon semilarvatus',
+        region: 'africa',
+        env: 'mar',
+        difficulty: 1,
+        minWeight: 0.15, maxWeight: 0.4,
+        minLength: 14, maxLength: 23,
+        status: 'Pouco Preocupante',
+        bodyShape: 'disc',
+        colors: { primary: '#facc15', belly: '#fef08a', fin: '#eab308', stripe: '#1e3a8a' },
+        bio: 'Espécie recifal do Mar Vermelho e Golfo de Áden, marcada pelo amarelo-ouro intenso e uma mancha azul-escura atrás de cada olho.',
+        fact: 'Costumam nadar em casais monogâmicos que permanecem juntos por vários anos patrulhando seu território no recife.'
+      },
+      {
+        id: 'xareu_gigante',
+        name: 'Xaréu-gigante (GT)',
+        scientific: 'Caranx ignobilis',
+        region: 'africa',
+        env: 'mar',
+        difficulty: 3,
+        minWeight: 15.0, maxWeight: 80.0,
+        minLength: 95, maxLength: 170,
+        status: 'Pouco Preocupante',
+        bodyShape: 'tuna',
+        colors: { primary: '#475569', belly: '#e2e8f0', fin: '#1e293b', stripe: '#94a3b8' },
+        bio: 'Predador de topo dos recifes costeiros do Oceano Índico e Pacífico. Possui cabeça íngreme, corpo robusto e força de arrancada lendária.',
+        fact: 'Em atóis remotos do Índico, xaréus-gigantes já foram filmados saltando fora da água para capturar aves marinhas jovens em pleno voo.'
+      },
+      {
+        id: 'celacanto',
+        name: 'Celacanto-africano',
+        scientific: 'Latimeria chalumnae',
+        region: 'africa',
+        env: 'mar',
+        difficulty: 4,
+        minWeight: 45.0, maxWeight: 95.0,
+        minLength: 140, maxLength: 200,
+        status: 'Criticamente em Perigo',
+        bodyShape: 'coelacanth',
+        colors: { primary: '#1e3a8a', belly: '#3b82f6', fin: '#1d4ed8', stripe: '#e0f2fe' },
+        bio: 'Peixe de nadadeiras lobadas que vive em cavernas vulcânicas submarinas entre 150 e 700 metros de profundidade na costa leste da África.',
+        fact: 'Acreditava-se extinto há 66 milhões de anos junto com os dinossauros até ser redescoberto vivo na África do Sul em 1938!'
+      },
+
+      // --- ÁRTICO (RIO) ---
+      {
+        id: 'grayling_artico',
+        name: 'Tímalo-ártico',
+        scientific: 'Thymallus arcticus',
+        region: 'arctic',
+        env: 'rio',
+        difficulty: 1,
+        minWeight: 0.4, maxWeight: 2.5,
+        minLength: 28, maxLength: 55,
+        status: 'Pouco Preocupante',
+        bodyShape: 'sleek',
+        colors: { primary: '#6366f1', belly: '#e0e7ff', fin: '#a855f7', stripe: '#ec4899' },
+        bio: 'Peixe elegante de rios cristalinos e gelados do Ártico. É imediatamente reconhecível pela sua enorme nadadeira dorsal em forma de vela iridescente.',
+        fact: 'Seu nome científico "Thymallus" vem do aroma suave que lembra a erva tomilho quando o peixe é retirado da água.'
+      },
+      {
+        id: 'truta_artica',
+        name: 'Salvelino-ártico (Arctic Char)',
+        scientific: 'Salvelinus alpinus',
+        region: 'arctic',
+        env: 'rio',
+        difficulty: 2,
+        minWeight: 1.5, maxWeight: 12.0,
+        minLength: 40, maxLength: 95,
+        status: 'Pouco Preocupante',
+        bodyShape: 'sleek',
+        colors: { primary: '#0f766e', belly: '#f97316', fin: '#ea580c', stripe: '#fde047' },
+        bio: 'O peixe de água doce que habita mais ao norte do planeta Terra. Durante a época reprodutiva, seu ventre ganha um tom vermelho-alaranjado vibrante.',
+        fact: 'Consegue sobreviver em lagos árticos cobertos por gelo durante nove meses do ano reduzindo drasticamente seu metabolismo.'
+      },
+      {
+        id: 'taimen_siberiano',
+        name: 'Taimen-siberiano',
+        scientific: 'Hucho taimen',
+        region: 'arctic',
+        env: 'rio',
+        difficulty: 4,
+        minWeight: 18.0, maxWeight: 85.0,
+        minLength: 110, maxLength: 210,
+        status: 'Vulnerável',
+        bodyShape: 'elongated',
+        colors: { primary: '#475569', belly: '#cbd5e1', fin: '#dc2626', stripe: '#ef4444' },
+        bio: 'O maior salmonídeo do mundo. Diferente dos salmões do Pacífico, o taimen passa toda a sua vida em rios gelados e pode desovar várias vezes ao longo de décadas.',
+        fact: 'Pode viver mais de 50 anos e se alimentar não apenas de peixes, mas também de roedores e aves aquáticas que nadam na superfície.'
+      },
+
+      // --- ÁRTICO (MAR) ---
+      {
+        id: 'bacalhau_atlantico',
+        name: 'Bacalhau-do-Atlântico',
+        scientific: 'Gadus morhua',
+        region: 'arctic',
+        env: 'mar',
+        difficulty: 2,
+        minWeight: 3.0, maxWeight: 35.0,
+        minLength: 60, maxLength: 140,
+        status: 'Vulnerável',
+        bodyShape: 'bass',
+        colors: { primary: '#65a30d', belly: '#f8fafc', fin: '#4d7c0f', stripe: '#fef08a' },
+        bio: 'Peixe demersal fundamental das águas frias do Atlântico Norte e Ártico. Possui três nadadeiras dorsais, duas anais e um barbilho característico no queixo.',
+        fact: 'Produz glicoproteínas anticongelantes no sangue que impedem a formação de cristais de gelo em águas abaixo de 0 °C.'
+      },
+      {
+        id: 'peixe_lobo_atlantico',
+        name: 'Peixe-lobo-do-Atlântico',
+        scientific: 'Anarhichas lupus',
+        region: 'arctic',
+        env: 'mar',
+        difficulty: 3,
+        minWeight: 4.0, maxWeight: 23.0,
+        minLength: 75, maxLength: 150,
+        status: 'Dados Insuficientes',
+        bodyShape: 'elongated',
+        colors: { primary: '#475569', belly: '#94a3b8', fin: '#334155', stripe: '#1e293b' },
+        bio: 'Habitante de fundos rochosos gélidos do Atlântico Norte. Possui dentes caninos proeminentes na frente e molares achatados no fundo da boca.',
+        fact: 'Usa sua dentição especializada como um quebra-nozes para triturar ouriços-do-mar, caranguejos de casca dura e moluscos.'
+      },
+      {
+        id: 'tubarao_groenlandia',
+        name: 'Tubarão-da-Groenlândia',
+        scientific: 'Somniosus microcephalus',
+        region: 'arctic',
+        env: 'mar',
+        difficulty: 4,
+        minWeight: 300.0, maxWeight: 950.0,
+        minLength: 320, maxLength: 550,
+        status: 'Vulnerável',
+        bodyShape: 'shark',
+        colors: { primary: '#334155', belly: '#64748b', fin: '#1e293b', stripe: '#475569' },
+        bio: 'Gigante lento e misterioso que patrulha as profundezas geladas do Oceano Ártico e Atlântico Norte a temperaturas próximas de -1 °C.',
+        fact: 'É o vertebrado com maior longevidade conhecida na Terra: estudos de radiocarbono indicam que pode viver entre 250 e 400 anos!'
+      }
+    ];
+
+    // Expanded Authentic 170+ Additional Real-Life Species to reach 200 total species
+    const EXTRA_SPECIES_RAW = [
+      // South America Rio (14 more -> 17 total)
+      ['Tambaqui', 'Colossoma macropomum', 'south_america', 'rio', 3, 4, 40, 45, 108, 'Pouco Preocupante', 'disc', '#1e293b', '#eab308', '#334155', 'Frugívoro amazônico famoso por quebrar sementes duras da floresta alagada com seus dentes molariformes.', 'Desempenha papel vital na dispersão de sementes das árvores da várzea amazônica.'],
+      ['Pacu-caranha', 'Piaractus mesopotamicus', 'south_america', 'rio', 2, 1.5, 18, 30, 75, 'Pouco Preocupante', 'disc', '#475569', '#f97316', '#ea580c', 'Parente próximo do tambaqui nativo das bacias do Paraná e Paraguai, muito apreciado na pesca esportiva.', 'Possui dentes fortes capazes de triturar coquinhos e frutos que caem nos rios pantaneiros.'],
+      ['Dourado-do-rio', 'Salminus brasiliensis', 'south_america', 'rio', 3, 3, 26, 50, 115, 'Pouco Preocupante', 'bass', '#eab308', '#fef08a', '#ea580c', 'Conhecido como o "Rei do Rio", é um predador veloz de escamas douradas brilhantes e cauda avermelhada.', 'Realiza longas migrações reprodutivas chamadas piracema subindo corredeiras contra a correnteza.'],
+      ['Pintado (Surubim)', 'Pseudoplatystoma corruscans', 'south_america', 'rio', 3, 5, 65, 70, 165, 'Pouco Preocupante', 'elongated', '#475569', '#f1f5f9', '#334155', 'Grande bagre de couro liso coberto por manchas escuras arredondadas que habita o fundo dos rios sul-americanos.', 'Caça principalmente à noite usando seus longos barbilhos sensoriais para localizar presas no escuro.'],
+      ['Jaú', 'Zungaro zungaro', 'south_america', 'rio', 4, 15, 110, 90, 175, 'Pouco Preocupante', 'heavy', '#334155', '#94a3b8', '#1e293b', 'Um dos bagres mais pesados da América do Sul, habitante de poços profundos e corredeiras fortes.', 'Sua força bruta exige equipamentos pesados pois costuma se entocar entre pedras submersas.'],
+      ['Piraíba', 'Brachyplatystoma filamentosum', 'south_america', 'rio', 4, 30, 180, 130, 260, 'Pouco Preocupante', 'elongated', '#64748b', '#f8fafc', '#475569', 'O maior bagre da bacia Amazônica, dotado de filamentos longos na nadadeira caudal e corpo hidrodinâmico.', 'Realiza uma das maiores migrações de água doce do mundo, viajando do estuário até os Andes.'],
+      ['Traíra', 'Hoplias malabaricus', 'south_america', 'rio', 1, 0.5, 3.8, 25, 58, 'Pouco Preocupante', 'bass', '#3f6212', '#d9f99d', '#365314', 'Predador de emboscada comum em lagos, brejos e rios calmos com vegetação aquática.', 'Consegue sobreviver em águas com baixíssimo oxigênio respirando ar através da bexiga natatória vascularizada.'],
+      ['Trairão', 'Hoplias aimara', 'south_america', 'rio', 3, 4, 32, 55, 115, 'Pouco Preocupante', 'heavy', '#1e293b', '#64748b', '#0f172a', 'Versão gigantesca da traíra encontrada nos rios do Escudo das Guianas e norte da Amazônia.', 'É extremamente territorial e ataca iscas na superfície com explosões violentas.'],
+      ['Matrinxã', 'Brycon amazonicus', 'south_america', 'rio', 2, 0.8, 5.2, 30, 65, 'Pouco Preocupante', 'sleek', '#94a3b8', '#f8fafc', '#ef4444', 'Peixe ágil de escamas prateadas e nadadeira anal avermelhada que habita rios de águas claras e pretas.', 'Salta fora da água para capturar insetos e frutos pendentes nos galhos ribeirinhos.'],
+      ['Piapara', 'Megaleporinus obtusidens', 'south_america', 'rio', 1, 0.6, 5.5, 28, 68, 'Pouco Preocupante', 'sleek', '#cbd5e1', '#fef08a', '#f59e0b', 'Peixe de boca pequena voltada para baixo adaptado para raspar algas, caramujos e sementes no fundo.', 'Seu nome popular vem do tupi e significa peixe que come sementes e pequenos moluscos.'],
+      ['Curimbatá', 'Prochilodus lineatus', 'south_america', 'rio', 1, 0.7, 6.0, 30, 72, 'Pouco Preocupante', 'sleek', '#64748b', '#e2e8f0', '#475569', 'Peixe detritívoro essencial para a reciclagem de nutrientes nos rios da bacia do Prata.', 'Forma grandes cardumes na piracema e emite roncos audíveis fora d\'água durante a reprodução.'],
+      ['Cachorra-facão', 'Hydrolycus scomberoides', 'south_america', 'rio', 3, 2, 16, 45, 105, 'Pouco Preocupante', 'sleek', '#94a3b8', '#f8fafc', '#334155', 'Predador amazônico famoso pelos dois enormes dentes caninos inferiores que se encaixam em cavidades no crânio.', 'Usa seus caninos longos para perfurar e segurar peixes lisos nas corredeiras.'],
+      ['Aruanã-prateado', 'Osteoglossum bicirrhosum', 'south_america', 'rio', 2, 1.2, 6.0, 45, 95, 'Pouco Preocupante', 'elongated', '#cbd5e1', '#f8fafc', '#38bdf8', 'Peixe pré-histórico de corpo alongado e grandes escamas nacaradas que nada rente à superfície.', 'Apelidado de "macaco-d\'água", salta até 2 metros fora do rio para abocanhar besouros e aranhas.'],
+      ['Peixe-elétrico (Poraquê)', 'Electrophorus electricus', 'south_america', 'rio', 3, 3, 20, 90, 220, 'Pouco Preocupante', 'elongated', '#1e293b', '#f97316', '#0f172a', 'Apesar do nome, é um peixe-faca sul-americano dotado de três órgãos geradores de eletricidade.', 'Pode produzir descargas de até 860 volts para atordoar presas e afastar predadores.'],
+
+      // South America Mar (14 more -> 17 total)
+      ['Garoupa-verdadeira', 'Epinephelus marginatus', 'south_america', 'mar', 3, 2.5, 35, 45, 125, 'Vulnerável', 'heavy', '#78350f', '#fde047', '#451a03', 'Peixe recifal robusto com manchas claras irregulares sobre fundo marrom-esverdeado.', 'Vive em tocas rochosas costeiras e muda de cor rapidamente conforme seu estado de alerta.'],
+      ['Badejo-quadrado', 'Mycteroperca bonaci', 'south_america', 'mar', 3, 4, 55, 55, 140, 'Quase Ameaçada', 'heavy', '#334155', '#cbd5e1', '#0f172a', 'Grande predador de recifes de coral e fundos rochosos do Atlântico Ocidental.', 'Alimenta-se principalmente de outros peixes recifais usando sucção rápida com sua boca larga.'],
+      ['Pampo-galhudo', 'Trachinotus goodei', 'south_america', 'mar', 2, 0.8, 5.5, 25, 55, 'Pouco Preocupante', 'disc', '#cbd5e1', '#f8fafc', '#38bdf8', 'Peixe prateado de corpo comprimido com quatro barras verticais escuras e nadadeiras alongadas.', 'Patrulha a zona de arrebentação das praias arenosas em busca de tatuís e pequenos crustáceos.'],
+      ['Cavala-verdadeira', 'Scomberomorus cavalla', 'south_america', 'mar', 3, 3, 38, 65, 160, 'Pouco Preocupante', 'tuna', '#0284c7', '#f8fafc', '#475569', 'Predador pelágico ultrarrápido de corpo fusiforme e dentes triangulares cortantes.', 'Capaz de realizar saltos espetaculares acima das ondas ao perseguir cardumes de sardinhas.'],
+      ['Dourado-do-mar (Mahi-mahi)', 'Coryphaena hippurus', 'south_america', 'mar', 3, 3, 28, 65, 155, 'Pouco Preocupante', 'sleek', '#10b981', '#facc15', '#0284c7', 'Peixe oceânico de cores vibrantes em azul-elétrico, verde e dourado com cabeça alta nos machos.', 'É um dos peixes de crescimento mais rápido dos oceanos, atingindo mais de 1 metro em apenas um ano.'],
+      ['Olho-de-boi', 'Seriola dumerili', 'south_america', 'mar', 3, 5, 52, 65, 165, 'Pouco Preocupante', 'tuna', '#64748b', '#f8fafc', '#eab308', 'Grande carangídeo oceânico reconhecido pela faixa diagonal âmbar que atravessa seus olhos.', 'Conhecido pela resistência incansável em profundidades de recifes e ilhas oceânicas.'],
+      ['Bicuda (Barracuda)', 'Sphyraena barracuda', 'south_america', 'mar', 2, 2, 24, 55, 165, 'Pouco Preocupante', 'elongated', '#94a3b8', '#f8fafc', '#334155', 'Predador alongado com mandíbula inferior saliente e dentes semelhantes a presas.', 'Atinge arrancadas de mais de 40 km/h em frações de segundo para emboscar peixes distraídos.'],
+      ['Anchova', 'Pomatomus saltatrix', 'south_america', 'mar', 2, 1.2, 12, 35, 95, 'Vulnerável', 'sleek', '#0369a1', '#e2e8f0', '#475569', 'Peixe migratório voraz que forma grandes cardumes costeiros durante os meses mais frios.', 'Sua mordida é tão potente que corta presas ao meio durante frenesis alimentares na superfície.'],
+      ['Corvina', 'Micropogonias furnieri', 'south_america', 'mar', 1, 0.5, 4.5, 25, 62, 'Pouco Preocupante', 'bass', '#eab308', '#f8fafc', '#ca8a04', 'Peixe demersal comum em fundos arenosos e lamosos de estuários e baías costeiras.', 'Produz sons graves semelhantes a roncos vibrando músculos especiais contra sua bexiga natatória.'],
+      ['Pescada-amarela', 'Cynoscion acoupa', 'south_america', 'mar', 2, 1.5, 16, 40, 105, 'Quase Ameaçada', 'sleek', '#94a3b8', '#fef08a', '#eab308', 'Grande cienídeo costeiro muito comum na foz do rio Amazonas e litoral norte brasileiro.', 'Sua bexiga natatória é rica em colágeno puro, muito valorizada na indústria biomédica.'],
+      ['Vermelho-cioba', 'Lutjanus analis', 'south_america', 'mar', 2, 1.2, 14, 35, 85, 'Quase Ameaçada', 'bass', '#ef4444', '#fecdd3', '#dc2626', 'Lutjanídeo de coloração rosada a avermelhada com uma pequena mancha negra abaixo da nadadeira dorsal.', 'Habita recifes de coral e fundos de cascalho, alimentando-se de caranguejos e pequenos peixes.'],
+      ['Tainha', 'Mugil liza', 'south_america', 'mar', 1, 0.8, 5.0, 30, 72, 'Pouco Preocupante', 'sleek', '#475569', '#f8fafc', '#64748b', 'Peixe costeiro e lagunar que viaja em grandes cardumes durante o outono e inverno.', 'Alimenta-se de microalgas e matéria orgânica filtrada da areia com sua boca desprovida de dentes.'],
+      ['Baiacu-arara', 'Lagocephalus laevigatus', 'south_america', 'mar', 1, 0.6, 4.2, 25, 65, 'Pouco Preocupante', 'heavy', '#65a30d', '#f8fafc', '#4d7c0f', 'Baiacu oceânico liso capaz de inflar seu estômago com água ou ar quando ameaçado.', 'Possui quatro dentes fundidos formando um bico poderoso que corta conchas e anzóis com facilidade.'],
+      ['Marlim-azul', 'Makaira nigricans', 'south_america', 'mar', 4, 90, 580, 220, 440, 'Vulnerável', 'sword', '#1d4ed8', '#f8fafc', '#38bdf8', 'Um dos maiores e mais majestosos predadores dos oceanos tropicais, dotado de longo rostro pontiagudo.', 'Usa sua lança superior para golpear e atordoar cardumes de atuns e cavalas em alta velocidade.'],
+
+      // North America Rio (14 more -> 17 total)
+      ['Achigã (Largemouth Bass)', 'Micropterus salmoides', 'north_america', 'rio', 2, 0.8, 9.5, 28, 72, 'Pouco Preocupante', 'bass', '#3f6212', '#ecfccb', '#365314', 'O peixe de pesca esportiva mais popular da América do Norte, reconhecido pela boca enorme.', 'Abocanha suas presas inteiras criando um vácuo repentino ao abrir as brânquias.'],
+      ['Achigã-boca-pequena', 'Micropterus dolomieu', 'north_america', 'rio', 2, 0.6, 5.2, 25, 60, 'Pouco Preocupante', 'bass', '#713f12', '#fef08a', '#854d0e', 'Habita rios rochosos e lagos límpidos de águas frias na América do Norte.', 'Famoso por saltar repetidamente fora da água quando fisgado.'],
+      ['Almíscar (Muskellunge)', 'Esox masquinongy', 'north_america', 'rio', 4, 7, 31, 80, 165, 'Pouco Preocupante', 'elongated', '#4d7c0f', '#f8fafc', '#3f6212', 'O maior membro da família dos lúcios, apelidado de "o peixe dos dez mil arremessos".', 'Emboscador solitário que pode capturar patos jovens, ratos-almiscarados e grandes peixes.'],
+      ['Picareta-americana (Walleye)', 'Sander vitreus', 'north_america', 'rio', 2, 1.0, 8.5, 32, 78, 'Pouco Preocupante', 'sleek', '#854d0e', '#fef08a', '#ca8a04', 'Predador noturno dos Grandes Lagos cujo nome vem de seus olhos grandes e refletivos.', 'Possui uma camada ocular chamada tapetum lucidum que lhe permite enxergar em águas turvas.'],
+      ['Bagre-azul', 'Ictalurus furcatus', 'north_america', 'rio', 3, 6, 62, 65, 155, 'Pouco Preocupante', 'heavy', '#475569', '#f1f5f9', '#334155', 'O maior bagre nativo da América do Norte, comum na bacia do rio Mississippi.', 'Possui papilas gustativas espalhadas por toda a pele, funcionando como uma língua gigante nadante.'],
+      ['Bagre-cabeça-chata', 'Pylodictis olivaris', 'north_america', 'rio', 3, 5, 54, 60, 145, 'Pouco Preocupante', 'heavy', '#78350f', '#fde68a', '#451a03', 'Bagre predador de cabeça larga e achatada que caça apenas presas vivas.', 'Vive em troncos submersos profundos e pode ultrapassar 25 anos de idade.'],
+      ['Peixe-espátula-americano', 'Polyodon spathula', 'north_america', 'rio', 4, 12, 75, 110, 210, 'Vulnerável', 'sword', '#475569', '#cbd5e1', '#334155', 'Peixe primitivo do rio Mississippi com um longo focinho achatado em forma de remo.', 'Seu focinho é coberto por milhares de eletrorreceptores que localizam nuvens de zooplâncton.'],
+      ['Gar-jacaré', 'Atractosteus spatula', 'north_america', 'rio', 4, 25, 135, 130, 260, 'Pouco Preocupante', 'elongated', '#3f6212', '#fefce8', '#365314', 'Fóssil vivo de focinho largo semelhante ao de um crocodilo e escamas ganoides duras como esmalte.', 'Suas escamas são tão resistentes que eram usadas por povos nativos como pontas de flecha.'],
+      ['Salmão-vermelho (Sockeye)', 'Oncorhynchus nerka', 'north_america', 'rio', 2, 1.8, 6.8, 45, 80, 'Pouco Preocupante', 'sleek', '#dc2626', '#ef4444', '#15803d', 'Durante a desova nos rios do Alasca, seu corpo torna-se vermelho-escarlate e sua cabeça verde-oliva.', 'Alimenta-se principalmente de zooplâncton rico em carotenoides, o que dá cor intensa à sua carne.'],
+      ['Salmão-prateado (Coho)', 'Oncorhynchus kisutch', 'north_america', 'rio', 2, 2.5, 14, 50, 95, 'Pouco Preocupante', 'sleek', '#64748b', '#f8fafc', '#be123c', 'Salmão acrobático do Pacífico Norte famoso por suas corridas explosivas nos rios costeiros.', 'Os machos desenvolvem um gancho pronunciado na mandíbula chamado kype durante a desova.'],
+      ['Truta-marrom', 'Salmo trutta', 'north_america', 'rio', 2, 1.2, 11, 35, 88, 'Pouco Preocupante', 'sleek', '#92400e', '#fde68a', '#ef4444', 'Truta de manchas vermelhas e pretas cercadas por halos claros, muito cautelosa e inteligente.', 'Adapta-se tanto a riachos de montanha quanto a grandes rios gelados.'],
+      ['Truta-de-riacho', 'Salvelinus fontinalis', 'north_america', 'rio', 1, 0.3, 3.2, 20, 52, 'Pouco Preocupante', 'sleek', '#065f46', '#f97316', '#f8fafc', 'Nativa do leste da América do Norte, exibe bordas brancas brilhantes nas nadadeiras inferiores.', 'É um bioindicador natural: só sobrevive nas águas mais puras, frias e oxigenadas.'],
+      ['Perca-amarela', 'Perca flavescens', 'north_america', 'rio', 1, 0.2, 1.5, 16, 36, 'Pouco Preocupante', 'bass', '#eab308', '#fef9c3', '#f97316', 'Pequeno peixe listrado de amarelo-ouro e verde-oliva que vive em cardumes nos lagos do norte.', 'Permanece ativa durante todo o inverno sob espessas camadas de gelo.'],
+      ['Peixe-sol-azul (Bluegill)', 'Lepomis macrochirus', 'north_america', 'rio', 1, 0.15, 1.2, 14, 32, 'Pouco Preocupante', 'disc', '#0284c7', '#f97316', '#1e3a8a', 'Pequeno peixe de corpo arredondado com uma mancha azul-escura na aba branquial.', 'Os machos escavam ninhos circulares na areia rasa e defendem os ovos com bravura.'],
+
+      // North America Mar (14 more -> 17 total)
+      ['Robalo-listrado (Striped Bass)', 'Morone saxatilis', 'north_america', 'mar', 3, 4, 34, 55, 135, 'Pouco Preocupante', 'bass', '#94a3b8', '#f8fafc', '#0f172a', 'Predador anádromo da costa atlântica marcado por sete ou oito listras horizontais escuras.', 'Pode viver até 30 anos e migra centenas de quilômetros ao longo da costa leste.'],
+      ['Corvina-vermelha (Red Drum)', 'Sciaenops ocellatus', 'north_america', 'mar', 2, 2.5, 24, 45, 115, 'Pouco Preocupante', 'bass', '#ea580c', '#fed7aa', '#0f172a', 'Peixe acobreado do Golfo do México e Atlântico com um ponto preto característico na base da cauda.', 'O ocelo caudal engana predadores para que mordam a cauda em vez da cabeça.'],
+      ['Tarpon (Camurupim)', 'Megalops atlanticus', 'north_america', 'mar', 4, 25, 125, 120, 240, 'Vulnerável', 'sleek', '#cbd5e1', '#f8fafc', '#64748b', 'Gigante prateado de escamas enormes, famoso por saltos acrobáticos de até 3 metros de altura.', 'Possui bexiga natatória ligada ao esôfago que lhe permite engolir ar na superfície.'],
+      ['Peixe-osso (Bonefish)', 'Albula vulpes', 'north_america', 'mar', 2, 1.2, 7.5, 35, 78, 'Quase Ameaçada', 'sleek', '#e2e8f0', '#f8fafc', '#94a3b8', 'Apelidado de "fantasma dos baixios" por sua camuflagem espelhada em águas cristalinas rasas.', 'Nada tão rápido em águas de 30 cm de profundidade que sua cauda frequentemente sai da água.'],
+      ['Permit', 'Trachinotus falcatus', 'north_america', 'mar', 3, 3, 25, 45, 105, 'Pouco Preocupante', 'disc', '#94a3b8', '#facc15', '#475569', 'Peixe prateado de corpo alto e nadadeiras em forma de foice encontrado nos baixios tropicais.', 'Usa placas trituradoras na garganta para quebrar conchas de caranguejos e ouriços.'],
+      ['Linguado-de-verão', 'Paralichthys dentatus', 'north_america', 'mar', 2, 1.0, 9.0, 35, 85, 'Pouco Preocupante', 'flat', '#78350f', '#f8fafc', '#451a03', 'Predador de emboscada do fundo arenoso capaz de mudar a cor de sua pele como um camaleão.', 'Enterra-se na areia deixando apenas os dois olhos salientes à espreita.'],
+      ['Bacalhau-negro (Sablefish)', 'Anoplopoma fimbria', 'north_america', 'mar', 3, 3, 18, 55, 110, 'Pouco Preocupante', 'sleek', '#1e293b', '#94a3b8', '#0f172a', 'Peixe de águas profundas do Pacífico Norte rico em ácidos graxos ômega-3 naturais.', 'Os adultos vivem em cânions submarinos a mais de 1.000 metros de profundidade.'],
+      ['Peixe-pedra-vermelho (Yelloweye)', 'Sebastes ruberrimus', 'north_america', 'mar', 3, 3, 17, 50, 95, 'Pouco Preocupante', 'heavy', '#ef4444', '#fb923c', '#facc15', 'Sebastídeo de cor laranja-avermelhada brilhante e olhos amarelo-vivo das costas rochosas do Pacífico.', 'É um dos peixes mais longevos do mundo, podendo ultrapassar 115 anos de idade.'],
+      ['Lingcod', 'Ophiodon elongatus', 'north_america', 'mar', 3, 4, 36, 60, 145, 'Pouco Preocupante', 'elongated', '#4d7c0f', '#e2e8f0', '#365314', 'Predador voraz de recifes rochosos do Pacífico Norte com boca enorme e 18 dentes caninos.', 'Cerca de 20% dos lingcods possuem carne naturalmente azul-turquesa devido a um pigmento biliar.'],
+      ['Salmão-rosa', 'Oncorhynchus gorbuscha', 'north_america', 'mar', 1, 1.0, 4.5, 38, 65, 'Pouco Preocupante', 'sleek', '#0284c7', '#f8fafc', '#f472b6', 'A menor e mais abundante espécie de salmão do Pacífico Norte.', 'Tem ciclo de vida fixo de exatamente dois anos do ovo até o retorno para desova.'],
+      ['Atum-albacora', 'Thunnus alalunga', 'north_america', 'mar', 3, 8, 38, 75, 130, 'Pouco Preocupante', 'tuna', '#1d4ed8', '#f8fafc', '#38bdf8', 'Atum oceânico caracterizado por suas nadadeiras peitorais extraordinariamente longas.', 'Viaja em grandes cardumes migratórios através de todo o Oceano Pacífico Norte.'],
+      ['Tubarão-azul', 'Prionace glauca', 'north_america', 'mar', 3, 35, 180, 180, 350, 'Quase Ameaçada', 'shark', '#0284c7', '#f8fafc', '#0369a1', 'Tubarão oceânico esguio de dorso azul-índigo metálico e longas nadadeiras peitorais.', 'Realiza migrações transoceânicas seguindo as correntes marítimas ao redor do globo.'],
+      ['Tubarão-raposa', 'Alopias vulpinus', 'north_america', 'mar', 4, 60, 320, 240, 520, 'Vulnerável', 'shark', '#334155', '#f8fafc', '#475569', 'Reconhecido pelo lobo superior de sua nadadeira caudal, que é tão longo quanto todo o seu corpo.', 'Usa sua cauda longa como um chicote subaquático para atordoar cardumes de peixes pequenos.'],
+      ['Peixe-remo (Regaleco)', 'Regalecus glesne', 'north_america', 'mar', 4, 80, 270, 350, 800, 'Pouco Preocupante', 'elongated', '#cbd5e1', '#f8fafc', '#ef4444', 'O peixe ósseo mais comprido do mundo, com corpo em forma de fita prateada e crista dorsal vermelha.', 'Vive nas profundezas abissais e inspirou muitas lendas antigas sobre serpentes marinhas.'],
+
+      // Europe Rio (14 more -> 17 total)
+      ['Perca-europeia', 'Perca fluviatilis', 'europe', 'rio', 1, 0.3, 3.2, 18, 52, 'Pouco Preocupante', 'bass', '#3f6212', '#f8fafc', '#ef4444', 'Peixe listrado com nadadeiras pélvicas e anal vermelhas vibrantes, comum em toda a Europa.', 'Possui espinhos afiados na primeira nadadeira dorsal que afastam predadores maiores.'],
+      ['Zander (Lúcio-perca)', 'Sander lucioperca', 'europe', 'rio', 3, 2.0, 15, 45, 110, 'Pouco Preocupante', 'sleek', '#64748b', '#f8fafc', '#334155', 'Predador de águas turvas da Europa Central que combina o corpo alongado do lúcio com os espinhos da perca.', 'Caça principalmente ao amanhecer e anoitecer utilizando sua visão adaptada à baixa luminosidade.'],
+      ['Tenca', 'Tinca tinca', 'europe', 'rio', 2, 0.8, 6.5, 25, 65, 'Pouco Preocupante', 'heavy', '#3f6212', '#eab308', '#365314', 'Peixe verde-oliva de escamas minúsculas e pele coberta por um muco espesso e protetor.', 'Antigamente era chamada de "peixe-médico" pois acreditava-se que seu muco curava outros peixes feridos.'],
+      ['Barbo-comum', 'Barbus barbus', 'europe', 'rio', 2, 1.0, 8.5, 32, 82, 'Pouco Preocupante', 'sleek', '#854d0e', '#fef08a', '#f97316', 'Habitante de corredeiras rápidas dos rios europeus com quatro barbilhos carnosos ao redor da boca.', 'Seu corpo cilíndrico e nadadeiras grandes permitem manter-se estável sobre pedras na correnteza.'],
+      ['Brema-comum', 'Abramis brama', 'europe', 'rio', 1, 0.6, 5.5, 25, 68, 'Pouco Preocupante', 'disc', '#64748b', '#cbd5e1', '#334155', 'Peixe de corpo alto e achatado lateralmente que vive em grandes cardumes nos rios lentos da Europa.', 'Sua boca projeta-se para a frente formando um tubo para aspirar larvas na lama do fundo.'],
+      ['Rutilo (Roach)', 'Rutilus rutilus', 'europe', 'rio', 1, 0.15, 1.4, 15, 38, 'Pouco Preocupante', 'sleek', '#94a3b8', '#f8fafc', '#ef4444', 'Pequeno ciprinídeo prateado com íris vermelha e nadadeiras alaranjadas muito comum na Europa.', 'Adapta-se a quase qualquer lago ou canal fluvial, formando a base alimentar de lúcios e aves.'],
+      ['Escardínio (Rudd)', 'Scardinius erythrophthalmus', 'europe', 'rio', 1, 0.2, 1.8, 16, 42, 'Pouco Preocupante', 'disc', '#eab308', '#fef08a', '#dc2626', 'Semelhante ao rutilo, mas com reflexos dourados intensos e boca voltada para cima.', 'Alimenta-se de insetos na superfície e brotos de plantas aquáticas em águas claras.'],
+      ['Cacho (Chub)', 'Squalius cephalus', 'europe', 'rio', 2, 0.8, 5.2, 28, 62, 'Pouco Preocupante', 'bass', '#64748b', '#f8fafc', '#ef4444', 'Peixe onívoro de cabeça robusta e escamas grandes contornadas de escuro.', 'É famoso entre pescadores europeus por sua extrema cautela e visão aguçada acima da superfície.'],
+      ['Aspio', 'Leuciscus aspius', 'europe', 'rio', 3, 1.8, 11, 45, 95, 'Pouco Preocupante', 'sleek', '#94a3b8', '#f8fafc', '#475569', 'O único ciprinídeo europeu estritamente predador de outros peixes em águas abertas.', 'Ataca cardumes de pequenos peixes na superfície criando grandes explosões na água.'],
+      ['Salmão-do-Atlântico', 'Salmo salar', 'europe', 'rio', 3, 4, 32, 65, 140, 'Pouco Preocupante', 'sleek', '#64748b', '#f8fafc', '#38bdf8', 'Conhecido como o "Rei dos Peixes" na Europa, salta cachoeiras impressionantes em sua migração.', 'Diferente dos salmões do Pacífico, pode sobreviver à desova e retornar ao mar mais de uma vez.'],
+      ['Truta-do-mar', 'Salmo trutta morpha trutta', 'europe', 'rio', 2, 1.5, 14, 40, 95, 'Pouco Preocupante', 'sleek', '#94a3b8', '#f8fafc', '#334155', 'Forma migratória prateada da truta-marrom que cresce no mar e sobe os rios europeus para desovar.', 'Quando entra na água doce, gradualmente recupera suas manchas marrons e douradas.'],
+      ['Enguia-europeia', 'Anguilla anguilla', 'europe', 'rio', 3, 0.8, 5.5, 50, 125, 'Criticamente em Perigo', 'elongated', '#334155', '#fef08a', '#1e293b', 'Peixe serpentiforme catádromo que vive décadas nos rios europeus antes de cruzar o Atlântico.', 'Todas as enguias europeias nascem no Mar dos Sargaços, a mais de 6.000 km de distância!'],
+      ['Lota-do-rio (Burbot)', 'Lota lota', 'europe', 'rio', 2, 1.0, 7.5, 35, 85, 'Pouco Preocupante', 'elongated', '#713f12', '#fef08a', '#422006', 'O único membro da família do bacalhau que vive exclusivamente em água doce.', 'Desova no meio do inverno sob o gelo, sendo mais ativo nas noites mais frias do ano.'],
+      ['Esturjão-beluga', 'Huso huso', 'europe', 'rio', 4, 150, 950, 260, 580, 'Criticamente em Perigo', 'shark', '#475569', '#f8fafc', '#334155', 'O maior peixe anádromo do mundo, habitante histórico das bacias do Mar Cáspio, Negro e Danúbio.', 'Pode viver mais de 100 anos e atingir mais de uma tonelada de peso.'],
+
+      // Europe Mar (14 more -> 17 total)
+      ['Robalo-europeu', 'Dicentrarchus labrax', 'europe', 'mar', 2, 1.2, 11, 35, 92, 'Pouco Preocupante', 'bass', '#94a3b8', '#f8fafc', '#475569', 'Predador costeiro prateado muito apreciado nas costas rochosas do Atlântico e Mediterrâneo.', 'Caça na espuma das ondas quebrando contra os rochedos em busca de camarões e pequenos peixes.'],
+      ['Dourada-do-Mediterrâneo', 'Sparus aurata', 'europe', 'mar', 2, 0.8, 7.0, 25, 68, 'Pouco Preocupante', 'disc', '#94a3b8', '#facc15', '#eab308', 'Reconhecida pela faixa dourada brilhante entre os olhos e uma mancha escura nas brânquias.', 'Possui molares fortes capazes de esmagar mexilhões e ostras inteiras.'],
+      ['Sargo-legítimo', 'Diplodus sargus', 'europe', 'mar', 1, 0.4, 2.8, 20, 45, 'Pouco Preocupante', 'disc', '#cbd5e1', '#f8fafc', '#1e293b', 'Peixe prateado de corpo ovalado com listras verticais finas e uma mancha negra antes da cauda.', 'Seus dentes incisivos dianteiros lembram dentes humanos para arrancar cracas das rochas.'],
+      ['Cavala-do-Atlântico', 'Scomber scombrus', 'europe', 'mar', 1, 0.3, 2.2, 22, 48, 'Pouco Preocupante', 'tuna', '#0284c7', '#f8fafc', '#1e3a8a', 'Peixe pelágico iridescente com listras sinuosas escuras no dorso que lembram marcas de tigre.', 'Não possui bexiga natatória, precisando nadar continuamente para não afundar.'],
+      ['Bonito-listrado', 'Katsuwonus pelamis', 'europe', 'mar', 2, 2.0, 16, 45, 95, 'Pouco Preocupante', 'tuna', '#1e3a8a', '#f8fafc', '#3b82f6', 'Atum veloz com quatro a seis listras escuras longitudinais no ventre prateado.', 'Possui metabolismo acelerado e pode nadar a velocidades superiores a 60 km/h.'],
+      ['Pargo-legítimo', 'Pagrus pagrus', 'europe', 'mar', 2, 1.0, 9.5, 30, 75, 'Pouco Preocupante', 'disc', '#f43f5e', '#fecdd3', '#e11d48', 'Esparídeo rosado-prateado com pontas brancas na nadadeira caudal, comum em fundos rochosos.', 'Alimenta-se de crustáceos, moluscos e pequenos peixes no fundo continental.'],
+      ['Garoupa-branca', 'Epinephelus aeneus', 'europe', 'mar', 3, 3, 25, 45, 115, 'Quase Ameaçada', 'heavy', '#65a30d', '#f8fafc', '#3f6212', 'Peixe demersal do Mediterrâneo e Atlântico Oriental marcado por três linhas claras no opérculo.', 'Habita fundos arenosos e lamosos mais profundos do que a garoupa-verdadeira.'],
+      ['Linguado-legítimo', 'Solea solea', 'europe', 'mar', 1, 0.4, 2.8, 24, 58, 'Pouco Preocupante', 'flat', '#78350f', '#f8fafc', '#451a03', 'Peixe chato de corpo ovalado que vive enterrado na areia fina das costas europeias.', 'Sai à noite para caçar pequenos vermes marinhos e crustáceos usando o tato e olfato.'],
+      ['Pregado (Turbot)', 'Scophthalmus maximus', 'europe', 'mar', 3, 2.5, 22, 42, 95, 'Pouco Preocupante', 'flat', '#713f12', '#f8fafc', '#854d0e', 'Grande peixe chato quase circular sem escamas, coberto por tubérculos ósseos no lado superior.', 'Adapta perfeitamente a pigmentação da pele ao cascalho ou areia onde repousa.'],
+      ['Raia-lenga (Thornback Ray)', 'Raja clavata', 'europe', 'mar', 2, 2.0, 16, 55, 110, 'Quase Ameaçada', 'flat', '#854d0e', '#f8fafc', '#422006', 'Raia costeira com nadadeiras peitorais em forma de diamante e espinhos curvos no dorso.', 'Deposita cápsulas de ovos retangulares conhecidas nas praias como "bolsas de sereia".'],
+      ['Congro-europeu', 'Conger conger', 'europe', 'mar', 3, 4, 48, 90, 240, 'Pouco Preocupante', 'elongated', '#334155', '#cbd5e1', '#1e293b', 'A maior enguia marinha do mundo, habitante de fendas rochosas e naufrágios profundos.', 'Pode atingir quase 3 metros de comprimento e possui força muscular impressionante.'],
+      ['Moreia-do-Mediterrâneo', 'Muraena helena', 'europe', 'mar', 2, 1.5, 12, 65, 140, 'Pouco Preocupante', 'elongated', '#451a03', '#eab308', '#78350f', 'Peixe serpentiforme sem nadadeiras peitorais, com pele manchada de marrom e amarelo.', 'Abre e fecha a boca continuamente apenas para bombear água através de suas brânquias.'],
+      ['Peixe-galo (John Dory)', 'Zeus faber', 'europe', 'mar', 2, 0.8, 6.5, 25, 62, 'Dados Insuficientes', 'disc', '#854d0e', '#fef08a', '#0f172a', 'Peixe de corpo extremamente fino com longos raios dorsais e uma mancha negra redonda no flanco.', 'Sua silhueta fina como papel torna-o quase invisível de frente enquanto se aproxima das presas.'],
+      ['Tubarão-anequim (Mako)', 'Isurus oxyrinchus', 'europe', 'mar', 4, 70, 480, 200, 390, 'Em Perigo', 'shark', '#0284c7', '#f8fafc', '#1e3a8a', 'O tubarão mais rápido dos oceanos, capaz de atingir rajadas de mais de 70 km/h.', 'Consegue saltar mais de 6 metros acima da superfície do mar durante perseguições.'],
+
+      // Asia Rio (14 more -> 17 total)
+      ['Carpa-koi (Nishikigoi)', 'Cyprinus rubrofuscus', 'asia', 'rio', 2, 1.5, 16, 35, 90, 'Pouco Preocupante', 'heavy', '#f8fafc', '#ef4444', '#f97316', 'Variedade ornamental selecionada no Japão a partir da carpa-asiática, exibindo padrões vermelhos e brancos.', 'Algumas carpas koi documentadas no Japão viveram mais de 100 anos em lagos de templos.'],
+      ['Cabeça-de-cobra-gigante', 'Channa micropeltes', 'asia', 'rio', 3, 3, 20, 55, 125, 'Pouco Preocupante', 'elongated', '#1e3a8a', '#f8fafc', '#0f172a', 'Predador feroz dos rios do Sudeste Asiático com corpo alongado e reflexos azul-metálicos.', 'Possui um órgão suprabranquial que permite respirar ar atmosférico e até rastejar em terra úmida.'],
+      ['Aruanã-asiático', 'Scleropages formosus', 'asia', 'rio', 4, 2.0, 9.0, 45, 90, 'Em Perigo', 'elongated', '#ef4444', '#facc15', '#dc2626', 'Peixe sagrado na cultura asiática, conhecido como "Peixe-Dragão" por suas escamas grandes e barbilhos.', 'O macho incuba os ovos fertilizados dentro da boca por cerca de 50 dias sem se alimentar.'],
+      ['Peixe-faca-palhaço', 'Chitala ornata', 'asia', 'rio', 2, 1.2, 8.5, 40, 95, 'Pouco Preocupante', 'elongated', '#64748b', '#cbd5e1', '#0f172a', 'Peixe noturno do rio Mekong com dorso arqueado e uma fileira de manchas oceladas negras na lateral.', 'Desloca-se para frente e para trás ondulando sua longuíssima nadadeira anal.'],
+      ['Barbo-gigante-siamês', 'Catlocarpio siamensis', 'asia', 'rio', 4, 35, 220, 140, 270, 'Criticamente em Perigo', 'heavy', '#475569', '#e2e8f0', '#334155', 'O maior ciprinídeo do planeta, dotado de cabeça maciça sem barbilhos e escamas gigantescas.', 'Alimenta-se tranquilamente de algas, fitoplâncton e frutos nas águas calmas do rio Mekong.'],
+      ['Arraia-gigante-de-água-doce', 'Urogymnus polylepis', 'asia', 'rio', 4, 60, 300, 180, 420, 'Em Perigo', 'flat', '#64748b', '#f8fafc', '#334155', 'Uma das maiores criaturas de água doce do mundo, habitante dos fundos arenosos dos rios asiáticos.', 'Enterra-se na lama e localiza moluscos e crustáceos pelo campo elétrico que emitem.'],
+      ['Bagre-goonch (Bagarius)', 'Bagarius yarrelli', 'asia', 'rio', 4, 20, 130, 110, 210, 'Vulnerável', 'heavy', '#78350f', '#fde68a', '#451a03', 'Bagre predador de aparência pré-histórica que habita corredeiras turbulentas dos rios do Himalaia.', 'Possui boca ampla cheia de dentes afiados voltados para trás para agarrar presas na correnteza.'],
+      ['Peixe-gato-andador', 'Clarias batrachus', 'asia', 'rio', 1, 0.4, 2.5, 22, 48, 'Pouco Preocupante', 'elongated', '#475569', '#cbd5e1', '#334155', 'Bagre asiático resistente capaz de atravessar trechos de terra úmida durante noites chuvosas.', 'Usa suas nadadeiras peitorais rígidas como apoios enquanto ondula o corpo para mudar de poça.'],
+      ['Gourami-gigante', 'Osphronemus goramy', 'asia', 'rio', 2, 1.5, 9.0, 35, 70, 'Pouco Preocupante', 'disc', '#64748b', '#e2e8f0', '#475569', 'Peixe herbívoro robusto do Sudeste Asiático com lábios grossos e longos raios pélvicos táteis.', 'Constrói ninhos flutuantes tecidos com fibras de plantas aquáticas para proteger seus ovos.'],
+      ['Peixe-paraíso', 'Macropodus opercularis', 'asia', 'rio', 1, 0.05, 0.2, 8, 12, 'Pouco Preocupante', 'disc', '#0284c7', '#ef4444', '#facc15', 'Pequeno labirintídeo colorido nativo de riachos e arrozais do leste asiático.', 'Foi um dos primeiros peixes ornamentais tropicais levados para aquários europeus no século XIX.'],
+      ['Peixe-vidro-indiano', 'Parambassis ranga', 'asia', 'rio', 1, 0.03, 0.1, 6, 9, 'Pouco Preocupante', 'disc', '#cbd5e1', '#e2e8f0', '#38bdf8', 'Pequeno peixe quase completamente transparente, permitindo enxergar sua coluna vertebral e órgãos.', 'A transparência funciona como camuflagem perfeita contra predadores em águas iluminadas.'],
+      ['Carpa-capim', 'Ctenopharyngodon idella', 'asia', 'rio', 2, 3, 32, 55, 130, 'Pouco Preocupante', 'sleek', '#65a30d', '#f8fafc', '#3f6212', 'Grande ciprinídeo herbívoro nativo dos rios da China e Sibéria Oriental.', 'Pode consumir diariamente mais do que o próprio peso corporal em vegetação aquática.'],
+      ['Carpa-cabeçuda', 'Hypophthalmichthys nobilis', 'asia', 'rio', 3, 4, 38, 60, 135, 'Dados Insuficientes', 'heavy', '#475569', '#f1f5f9', '#1e293b', 'Peixe filtrador de cabeça enorme e olhos posicionados bem abaixo da linha da boca.', 'Nada com a boca aberta filtrando zooplâncton através de rastros branquiais finos como pente.'],
+      ['Salmão-masu (Cereja)', 'Oncorhynchus masou', 'asia', 'rio', 2, 1.2, 7.5, 38, 75, 'Pouco Preocupante', 'sleek', '#475569', '#f43f5e', '#be123c', 'Salmão nativo do Japão e leste da Ásia que ganha faixas vermelho-cereja na primavera.', 'O nome "Masu" em japonês significa truta, e sua chegada marca o florescer das cerejeiras.'],
+
+      // Asia Mar (14 more -> 17 total)
+      ['Atum-albacora-de-barbatana-amarela', 'Thunnus albacares', 'asia', 'mar', 3, 15, 160, 95, 210, 'Pouco Preocupante', 'tuna', '#1d4ed8', '#f8fafc', '#facc15', 'Atum oceânico veloz reconhecido pelas segundas nadadeiras dorsal e anal longas e amarelo-brilhantes.', 'Nada frequentemente em associação com golfinhos nas águas tropicais do Indo-Pacífico.'],
+      ['Wahoo (Cavala-aipim)', 'Acanthocybium solandri', 'asia', 'mar', 3, 8, 65, 95, 210, 'Pouco Preocupante', 'elongated', '#0284c7', '#f8fafc', '#1e3a8a', 'Torpedo oceânico azul-cobalto com barras verticais iridescentes e velocidade extraordinária.', 'Alimenta-se de lulas e peixes voadores em mar aberto próximo a recifes e ilhas.'],
+      ['Peixe-cirurgião-patela (Dory)', 'Paracanthurus hepatus', 'asia', 'mar', 1, 0.2, 0.8, 15, 30, 'Pouco Preocupante', 'disc', '#1d4ed8', '#facc15', '#0f172a', 'Peixe recifal azul-royal com desenho preto em forma de paleta e cauda amarelo-brilhante.', 'Possui espinhos afiados retráteis na base da cauda usados para defesa contra predadores.'],
+      ['Peixe-borboleta-narigudo', 'Forcipiger flavissimus', 'asia', 'mar', 1, 0.1, 0.4, 14, 22, 'Pouco Preocupante', 'disc', '#facc15', '#fef08a', '#0f172a', 'Peixe recifal amarelo-vivo com focinho longo em forma de pinça e cabeça preta e branca.', 'Usa seu bico estreito para extrair pequenos crustáceos de fendas minúsculas nos corais.'],
+      ['Ídolo-mouro', 'Zanclus cornutus', 'asia', 'mar', 2, 0.2, 0.7, 16, 24, 'Pouco Preocupante', 'disc', '#f8fafc', '#facc15', '#0f172a', 'Peixe icônico dos recifes do Indo-Pacífico com listras negras, amarelas e longo filamento dorsal.', 'Apesar de parecer um peixe-borboleta, é o único representante vivo de sua própria família.'],
+      ['Peixe-porco-palhaço', 'Balistoides conspicillum', 'asia', 'mar', 2, 0.8, 3.5, 25, 48, 'Pouco Preocupante', 'disc', '#1e293b', '#f8fafc', '#facc15', 'Peixe recifal marcante com grandes manchas brancas redondas no ventre e boca amarela.', 'Trava seu primeiro espinho dorsal dentro de fendas de coral para não ser puxado por predadores.'],
+      ['Baiacu-estrela', 'Arothron stellatus', 'asia', 'mar', 3, 2.5, 16, 45, 110, 'Pouco Preocupante', 'heavy', '#cbd5e1', '#f8fafc', '#0f172a', 'O maior dos baiacus recifais do Indo-Pacífico, coberto por centenas de pintas negras.', 'Alimenta-se de estrelas-do-mar, esponjas e pontas de corais duros.'],
+      ['Peixe-pedra-recifal', 'Synanceia verrucosa', 'asia', 'mar', 3, 0.6, 2.4, 22, 38, 'Pouco Preocupante', 'heavy', '#78350f', '#a8a29e', '#451a03', 'Mestre da camuflagem que se assemelha exatamente a uma rocha coberta de algas no fundo do recife.', 'Possui os espinhos dorsais mais venenosos entre todos os peixes conhecidos.'],
+      ['Peixe-mandarim', 'Synchiropus splendidus', 'asia', 'mar', 2, 0.03, 0.1, 5, 8, 'Pouco Preocupante', 'sleek', '#0284c7', '#f97316', '#10b981', 'Um dos peixes mais coloridos do planeta, exibindo padrões psicodélicos em azul, laranja e verde.', 'É um dos raríssimos vertebrados que produzem pigmento azul verdadeiro em suas células.'],
+      ['Napoleão (Bodião-gigante)', 'Cheilinus undulatus', 'asia', 'mar', 4, 25, 180, 110, 220, 'Em Perigo', 'heavy', '#0d9488', '#38bdf8', '#1e3a8a', 'Gigante gentil dos recifes de coral do Indo-Pacífico, reconhecido pela protuberância na testa.', 'É um dos poucos predadores naturais da estrela-do-mar coroa-de-espinhos que devora os corais.'],
+      ['Garoupa-gigante-do-Pacífico', 'Epinephelus lanceolatus', 'asia', 'mar', 4, 80, 400, 150, 270, 'Vulnerável', 'heavy', '#334155', '#facc15', '#1e293b', 'O maior peixe ósseo dos recifes de coral do Indo-Pacífico, capaz de engolir pequenos tubarões.', 'Habita cavernas submarinas e naufrágios desde águas rasas até 100 metros de profundidade.'],
+      ['Tubarão-baleia', 'Rhincodon typus', 'asia', 'mar', 4, 1500, 12000, 550, 1200, 'Em Perigo', 'shark', '#334155', '#f8fafc', '#e2e8f0', 'O maior peixe existente na Terra, coberto por um padrão único de pintas e listras brancas.', 'Apesar de seu tamanho colossal, é um filtrador pacífico que se alimenta de plâncton e ovas.'],
+      ['Raia-manta-oceânica', 'Mobula birostris', 'asia', 'mar', 4, 400, 1800, 320, 680, 'Em Perigo', 'flat', '#1e293b', '#f8fafc', '#475569', 'A maior raia do mundo, com nadadeiras peitorais que parecem asas subaquáticas gigantes.', 'Possui o maior cérebro proporcional entre todos os peixes e reconhece seu próprio reflexo.'],
+      ['Tubarão-galha-preta-de-recife', 'Carcharhinus melanopterus', 'asia', 'mar', 2, 6, 24, 90, 160, 'Vulnerável', 'shark', '#78350f', '#f8fafc', '#0f172a', 'Tubarão recifal ágil facilmente identificado pelas pontas pretas em todas as suas nadadeiras.', 'Patrulha lagoas rasas de água cristalina onde caça pequenos peixes em cardume.'],
+
+      // Africa Rio (14 more -> 17 total)
+      ['Bichir-do-Nilo', 'Polypterus bichir', 'africa', 'rio', 3, 1.5, 9.0, 45, 85, 'Pouco Preocupante', 'elongated', '#4d7c0f', '#fef08a', '#365314', 'Peixe primitivo africano com uma série de pequenas nadadeiras dorsais em forma de bandeira.', 'Possui pulmões funcionais e escamas ganoides blindadas que existem desde o período Cretáceo.'],
+      ['Peixe-pulmonado-africano', 'Protopterus annectens', 'africa', 'rio', 3, 2.0, 12, 50, 100, 'Pouco Preocupante', 'elongated', '#713f12', '#fde68a', '#422006', 'Peixe ancestral com nadadeiras filamentosas e capacidade de respirar oxigênio do ar.', 'Quando os rios secam, escava um casulo de lama e entra em estivação por até quatro anos!'],
+      ['Peixe-elefante', 'Gnathonemus petersii', 'africa', 'rio', 1, 0.1, 0.6, 15, 32, 'Pouco Preocupante', 'sleek', '#334155', '#64748b', '#e2e8f0', 'Peixe africano com um prolongamento sensível no queixo usado para sondar a lama dos rios.', 'Gera um campo elétrico fraco ao redor do corpo para navegar e comunicar-se no escuro.'],
+      ['Peixe-borboleta-africano', 'Pantodon buchholzi', 'africa', 'rio', 1, 0.04, 0.15, 9, 14, 'Pouco Preocupante', 'disc', '#78350f', '#fde047', '#451a03', 'Pequeno peixe de superfície das bacias do Congo e Níger com enormes nadadeiras peitorais.', 'Consegue planar curtas distâncias acima da água para escapar de predadores subaquáticos.'],
+      ['Bagre-vundu', 'Heterobranchus longifilis', 'africa', 'rio', 4, 15, 75, 95, 165, 'Pouco Preocupante', 'heavy', '#334155', '#cbd5e1', '#1e293b', 'O maior bagre dos rios da África Austral, dotado de oito longos barbilhos sensoriais.', 'Pode respirar ar atmosférico e deslocar-se entre lagoas durante as cheias do rio Zambeze.'],
+      ['Bagre-elétrico-africano', 'Malapterurus electricus', 'africa', 'rio', 2, 1.5, 14, 35, 95, 'Pouco Preocupante', 'heavy', '#94a3b8', '#fecdd3', '#334155', 'Bagre roliço sem nadadeira dorsal que produz descargas elétricas de até 350 volts.', 'Os antigos egípcios o chamavam de "Trovão do Nilo" e o retratavam em tumbas há 5.000 anos.'],
+      ['Peixe-amarelo-do-KwaZulu', 'Labeobarbus natalensis', 'africa', 'rio', 2, 0.8, 5.5, 28, 65, 'Pouco Preocupante', 'bass', '#eab308', '#fef9c3', '#ca8a04', 'Ciprinídeo dourado endêmico dos rios rochosos da África do Sul.', 'Adapta o formato de seus lábios conforme o tipo de alimento predominante em cada rio.'],
+      ['Ciclídeo-pavão (Aulonocara)', 'Aulonocara nyassae', 'africa', 'rio', 1, 0.08, 0.3, 10, 18, 'Pouco Preocupante', 'bass', '#1d4ed8', '#facc15', '#38bdf8', 'Ciclídeo endêmico do Lago Malawi famoso pelo azul-metálico intenso dos machos.', 'Possui poros sensoriais ampliados na cabeça que detectam vibrações de invertebrados na areia.'],
+      ['Frontosa-do-Tanganica', 'Cyphotilapia frontosa', 'africa', 'rio', 2, 0.4, 2.2, 18, 35, 'Pouco Preocupante', 'disc', '#38bdf8', '#f8fafc', '#0f172a', 'Ciclídeo majestoso do Lago Tanganica com seis faixas verticais negras e uma coroa na testa.', 'Habita águas profundas do lago e sobe lentamente para evitar problemas com pressão.'],
+      ['Mbuna-azul-cobalto', 'Maylandia callainos', 'africa', 'rio', 1, 0.05, 0.2, 8, 14, 'Pouco Preocupante', 'bass', '#0284c7', '#38bdf8', '#1e3a8a', 'Pequeno ciclídeo rochoso do Lago Malawi que raspa algas das pedras submersas.', 'Os lagos do Vale do Rift africano abrigam mais de 1.000 espécies exclusivas de ciclídeos.'],
+      ['Mormiro-nariz-de-golfinho', 'Mormyrus kannume', 'africa', 'rio', 2, 0.8, 5.0, 32, 75, 'Pouco Preocupante', 'sleek', '#475569', '#cbd5e1', '#334155', 'Peixe do rio Nilo com focinho curvado para baixo e cerebelo proporcionalmente gigantesco.', 'Seu cérebro grande processa sinais eletromagnéticos complexos para orientação noturna.'],
+      ['Barbo-dourado-do-Zambeze', 'Enteromius paludinosus', 'africa', 'rio', 1, 0.05, 0.25, 8, 16, 'Pouco Preocupante', 'sleek', '#eab308', '#f8fafc', '#ca8a04', 'Pequeno peixe prateado-dourado que forma grandes cardumes no Delta do Okavango.', 'Durante a cheia anual do Okavango, alimenta milhões de aves e predadores aquáticos.'],
+      ['Brema-de-três-pintas', 'Oreochromis andersonii', 'africa', 'rio', 2, 0.7, 4.5, 25, 52, 'Vulnerável', 'disc', '#64748b', '#e2e8f0', '#0f172a', 'Ciclídeo nativo dos rios Zambeze e Okavango com três manchas escuras características no flanco.', 'Muito importante para a segurança alimentar e pesca artesanal nas comunidades ribeirinhas.'],
+      ['Peixe-tigre-listrado', 'Hydrocynus vittatus', 'africa', 'rio', 3, 2.5, 15, 45, 95, 'Pouco Preocupante', 'sleek', '#94a3b8', '#f8fafc', '#ef4444', 'Predador feroz dos rios Zambeze e Okavango com listras horizontais negras e nadadeiras vermelhas.', 'Caça em grupos coordenados encurralando cardumes de pequenos peixes na margem.'],
+
+      // Africa Mar (14 more -> 17 total)
+      ['Atum-patudo (Bigeye)', 'Thunnus obesus', 'africa', 'mar', 3, 20, 180, 100, 220, 'Vulnerável', 'tuna', '#1e3a8a', '#f8fafc', '#facc15', 'Atum oceânico de olhos grandes adaptado para mergulhar a mais de 500 metros durante o dia.', 'Possui vasos sanguíneos especiais que retêm calor corporal nas águas frias profundas.'],
+      ['Veleiro-do-Indo-Pacífico', 'Istiophorus platypterus', 'africa', 'mar', 4, 25, 95, 170, 320, 'Vulnerável', 'sword', '#1d4ed8', '#f8fafc', '#38bdf8', 'Reconhecido pela espetacular nadadeira dorsal em forma de vela azul-elétrica pontilhada.', 'É um dos peixes mais rápidos do oceano, alcançando velocidades próximas a 100 km/h!'],
+      ['Garoupa-batata', 'Epinephelus tukula', 'africa', 'mar', 3, 12, 95, 80, 185, 'Pouco Preocupante', 'heavy', '#78350f', '#e2e8f0', '#451a03', 'Grande garoupa do Oceano Índico coberta por manchas escuras ovaladas que lembram batatas.', 'É curiosa e frequentemente se aproxima de mergulhadores nos recifes de Moçambique.'],
+      ['Peixe-papagaio-bicolor', 'Cetoscarus bicolor', 'africa', 'mar', 2, 1.0, 5.5, 32, 65, 'Pouco Preocupante', 'bass', '#10b981', '#f43f5e', '#38bdf8', 'Peixe recifal colorido com dentes fundidos em um bico poderoso que raspa algas dos corais.', 'Ao digerir corais mortos e excretar areia fina, produz grande parte da areia branca das praias!'],
+      ['Peixe-cirurgião-palhaço', 'Acanthurus lineatus', 'africa', 'mar', 2, 0.3, 1.2, 18, 36, 'Pouco Preocupante', 'disc', '#facc15', '#f8fafc', '#0284c7', 'Peixe recifal vibrante com listras horizontais azuis, amarelas e pretas nas zonas de arrebentação.', 'Defende seu território de algas com espinhos caudais extremamente afiados.'],
+      ['Peixe-trombeta', 'Aulostomus chinensis', 'africa', 'mar', 1, 0.3, 1.5, 40, 80, 'Pouco Preocupante', 'elongated', '#eab308', '#fef08a', '#ca8a04', 'Peixe alongado de focinho tubular que nada verticalmente entre corais ramificados.', 'Costuma nadar colado às costas de peixes maiores como camuflagem para aproximar-se de presas.'],
+      ['Moreia-favo-de-mel', 'Gymnothorax favagineus', 'africa', 'mar', 3, 3, 24, 90, 220, 'Pouco Preocupante', 'elongated', '#f8fafc', '#e2e8f0', '#0f172a', 'Grande moreia do Índico coberta por manchas poligonais negras sobre fundo branco.', 'Possui um segundo par de mandíbulas na garganta (mandíbulas faríngeas) que puxam a presa para dentro.'],
+      ['Barracuda-de-barbatana-negra', 'Sphyraena qenie', 'africa', 'mar', 2, 2.0, 15, 55, 140, 'Pouco Preocupante', 'elongated', '#64748b', '#f8fafc', '#0f172a', 'Barracuda oceânica que forma grandes cardumes em espiral ao redor de recifes do Oceano Índico.', 'Suas barras verticais escuras ajudam a quebrar sua silhueta na coluna d\'água.'],
+      ['Pampo-africano (African Pompano)', 'Alectis ciliaris', 'africa', 'mar', 3, 3, 22, 50, 120, 'Pouco Preocupante', 'disc', '#cbd5e1', '#f8fafc', '#38bdf8', 'Peixe prateado espelhado com perfil angular e longos filamentos nas nadadeiras quando jovem.', 'Os filamentos longos dos filhotes imitam tentáculos de águas-vivas para afastar predadores.'],
+      ['Cavala-impala (King Mackerel)', 'Scomberomorus commerson', 'africa', 'mar', 3, 5, 55, 75, 195, 'Quase Ameaçada', 'tuna', '#0284c7', '#f8fafc', '#334155', 'Predador pelágico veloz do Oceano Índico famoso pelas corridas iniciais longuíssimas.', 'Pode saltar vários metros no ar ao atacar cardumes na superfície.'],
+      ['Peixe-folha-escorpião', 'Taenianotus triacanthus', 'africa', 'mar', 1, 0.05, 0.25, 7, 11, 'Pouco Preocupante', 'disc', '#f43f5e', '#fecdd3', '#be123c', 'Pequeno peixe comprimido que balança de um lado para o outro imitando uma folha morta na correnteza.', 'Troca a camada externa de sua pele a cada duas semanas para livrar-se de algas e parasitas.'],
+      ['Tubarão-tigre', 'Galeocerdo cuvier', 'africa', 'mar', 4, 150, 750, 260, 500, 'Quase Ameaçada', 'shark', '#475569', '#f8fafc', '#1e293b', 'Grande tubarão predador marcado por listras verticais escuras nos flancos, mais fortes nos jovens.', 'Possui dentes curvos com serrilhas duplas capazes de cortar até cascos de tartarugas marinhas.'],
+      ['Tubarão-martelo-recortado', 'Sphyrna lewini', 'africa', 'mar', 4, 50, 160, 180, 380, 'Criticamente em Perigo', 'shark', '#64748b', '#f8fafc', '#334155', 'Facilmente reconhecido pela cabeça expandida em forma de martelo com olhos nas extremidades.', 'O formato de martelo amplia sua visão estereoscópica e espalha sensores elétricos como um detector de metais.'],
+      ['Peixe-serra-verde', 'Pristis zijsron', 'africa', 'mar', 4, 120, 600, 280, 620, 'Criticamente em Perigo', 'sword', '#4d7c0f', '#f8fafc', '#365314', 'Raia gigante semelhante a um tubarão com um longo rostro guarnecido de dentes laterais.', 'Usa seu rostro serrilhado para detectar e golpear peixes escondidos na areia.'],
+
+      // Arctic Rio (14 more -> 17 total)
+      ['Truta-de-lago-americana', 'Salvelinus namaycush', 'arctic', 'rio', 3, 4, 38, 60, 135, 'Pouco Preocupante', 'sleek', '#334155', '#e2e8f0', '#cbd5e1', 'O maior dos salvelinos, adaptado aos lagos profundos e gelados do extremo norte.', 'Cresce muito lentamente nas águas árticas e pode viver mais de 60 anos.'],
+      ['Peixe-branco-de-lago', 'Coregonus clupeaformis', 'arctic', 'rio', 1, 0.6, 5.5, 30, 65, 'Pouco Preocupante', 'sleek', '#94a3b8', '#f8fafc', '#64748b', 'Salmonídeo prateado de boca pequena voltada para baixo comum nos rios e lagos subárticos.', 'Alimenta-se de insetos aquáticos e pequenos moluscos no fundo rochoso gelado.'],
+      ['Inconnu (Sheefish)', 'Stenodus leucichthys', 'arctic', 'rio', 3, 4, 28, 65, 130, 'Pouco Preocupante', 'sleek', '#cbd5e1', '#f8fafc', '#38bdf8', 'Apelidado de "tarpon do Ártico" por seu brilho prateado intenso e saltos vigorosos.', 'É o único membro dos peixes-brancos que é um predador ativo de outros peixes.'],
+      ['Salvelino-de-Dolly-Varden', 'Salvelinus malma', 'arctic', 'rio', 2, 1.0, 9.5, 35, 82, 'Pouco Preocupante', 'sleek', '#0f766e', '#f97316', '#facc15', 'Salmonídeo ártico adornado com pintas amarelas e rosadas ao longo dos flancos.', 'Muda de cor dramaticamente entre a fase prateada no mar e os tons vibrantes nos rios.'],
+      ['Truta-touro (Bull Trout)', 'Salvelinus confluentus', 'arctic', 'rio', 3, 2.0, 14, 42, 95, 'Vulnerável', 'sleek', '#3f6212', '#f8fafc', '#fb923c', 'Predador de rios glaciais cristalinos e frios que exige temperaturas abaixo de 12 °C.', 'Dependem de nascentes alimentadas por geleiras para sobreviver e reproduzir-se.'],
+      ['Omul-do-Ártico', 'Coregonus autumnalis', 'arctic', 'rio', 1, 0.4, 2.8, 28, 56, 'Pouco Preocupante', 'sleek', '#94a3b8', '#f8fafc', '#475569', 'Peixe migratório das costas e rios siberianos e árticos que forma grandes cardumes.', 'Sobe os grandes rios do Ártico no final do verão para desovar antes do congelamento.'],
+      ['Nelma-siberiana', 'Stenodus nelma', 'arctic', 'rio', 3, 5, 34, 70, 140, 'Pouco Preocupante', 'sleek', '#e2e8f0', '#f8fafc', '#94a3b8', 'Grande predador prateado das bacias dos rios Ob, Ienissei e Lena na Sibéria.', 'Realiza migrações de até 2.000 km rio acima para atingir suas áreas de desova.'],
+      ['Muksun', 'Coregonus muksun', 'arctic', 'rio', 2, 1.0, 7.5, 35, 72, 'Pouco Preocupante', 'bass', '#64748b', '#f8fafc', '#334155', 'Peixe branco ártico de dorso arqueado muito valorizado nos rios gelados do norte.', 'Alimenta-se de crustáceos bentônicos nos estuários salobros do Oceano Ártico.'],
+      ['Peixe-negro-do-Alasca', 'Dallia pectoralis', 'arctic', 'rio', 1, 0.05, 0.35, 10, 22, 'Pouco Preocupante', 'elongated', '#1e293b', '#78350f', '#451a03', 'Pequeno peixe resistente dos pântanos da tundra ártica.', 'Consegue respirar ar pelo esôfago e sobreviver em poças quase congeladas.'],
+      ['Esgana-gato-de-nove-espinhos', 'Pungitius pungitius', 'arctic', 'rio', 1, 0.01, 0.04, 4, 8, 'Pouco Preocupante', 'sleek', '#475569', '#f8fafc', '#0f172a', 'Pequeno peixe circumpolar protegido por nove espinhos dorsais independentes.', 'O macho constrói um ninho em forma de túnel com fibras vegetais e abana os ovos.'],
+      ['Lampreia-ártica', 'Lethenteron camtschaticum', 'arctic', 'rio', 2, 0.2, 0.9, 25, 55, 'Pouco Preocupante', 'elongated', '#334155', '#94a3b8', '#1e293b', 'Peixe primitivo sem mandíbulas com boca circular em forma de ventosa e sete aberturas branquiais.', 'Sua linhagem evolutiva possui mais de 360 milhões de anos sem alterações significativas.'],
+      ['Salmão-keta (Chum)', 'Oncorhynchus keta', 'arctic', 'rio', 2, 3.0, 15, 55, 100, 'Pouco Preocupante', 'sleek', '#3f6212', '#e2e8f0', '#a855f7', 'Salmão do extremo norte que desenvolve barras verticais púrpuras e esverdeadas na desova.', 'Tem a distribuição geográfica mais ampla entre todos os salmões do Pacífico e Ártico.'],
+      ['Lenok-siberiano', 'Brachymystax lenok', 'arctic', 'rio', 2, 1.2, 8.0, 35, 72, 'Pouco Preocupante', 'sleek', '#713f12', '#f8fafc', '#ef4444', 'Salmonídeo de boca pequena e pintas escuras típico dos rios de montanha frios do norte.', 'Prefere corredeiras oxigenadas cercadas por florestas de taiga.'],
+      ['Esturjão-siberiano', 'Acipenser baerii', 'arctic', 'rio', 4, 15, 140, 100, 220, 'Em Perigo', 'shark', '#334155', '#cbd5e1', '#1e293b', 'Esturjão nativo dos grandes rios árticos da Sibéria, adaptado a águas extremamente frias.', 'Pode viver mais de 60 anos e passa a maior parte da vida em água doce.'],
+
+      // Arctic Mar (14 more -> 17 total)
+      ['Alabote-da-Groenlândia', 'Reinhardtius hippoglossoides', 'arctic', 'mar', 3, 4, 38, 60, 125, 'Quase Ameaçada', 'flat', '#334155', '#64748b', '#1e293b', 'Peixe chato de águas profundas do Ártico que, ao contrário de outros linguados, também é escuro no ventre.', 'Nada frequentemente na vertical pela coluna d\'água em vez de ficar apenas deitado no fundo.'],
+      ['Arinca (Haddock)', 'Melanogrammus aeglefinus', 'arctic', 'mar', 2, 1.2, 11, 35, 85, 'Pouco Preocupante', 'bass', '#475569', '#f8fafc', '#0f172a', 'Parente do bacalhau reconhecido pela linha lateral negra e uma mancha escura acima da nadadeira peitoral.', 'Alimenta-se de pequenos invertebrados no fundo marinho subártico.'],
+      ['Escamudo (Saithe / Pollock)', 'Pollachius virens', 'arctic', 'mar', 2, 2.0, 22, 45, 115, 'Pouco Preocupante', 'sleek', '#3f6212', '#f8fafc', '#e2e8f0', 'Peixe ágil do Atlântico Norte e Ártico com dorso verde-oliva escuro e linha lateral clara reta.', 'Forma cardumes ativos que caçam pequenos peixes na coluna d\'água.'],
+      ['Bacalhau-polar', 'Boreogadus saida', 'arctic', 'mar', 1, 0.05, 0.35, 14, 30, 'Pouco Preocupante', 'sleek', '#64748b', '#f8fafc', '#38bdf8', 'Peixe-chave do ecossistema do Ártico que vive diretamente sob o gelo marinho flutuante.', 'É o alimento principal de focas-aneladas, belugas, narvais e aves marinhas árticas.'],
+      ['Capelim', 'Mallotus villosus', 'arctic', 'mar', 1, 0.03, 0.12, 12, 22, 'Pouco Preocupante', 'sleek', '#0284c7', '#f8fafc', '#94a3b8', 'Pequeno peixe pelágico ártico que migra em milhões até as praias para desovar na areia.', 'Seu nome científico "villosus" refere-se às escamas aveludadas que surgem nos machos.'],
+      ['Peixe-lobo-malhado', 'Anarhichas minor', 'arctic', 'mar', 3, 5, 28, 80, 165, 'Quase Ameaçada', 'elongated', '#713f12', '#cbd5e1', '#0f172a', 'Espécie ártica de águas profundas coberta por pintas escuras sobre fundo amarelado ou marrom.', 'Habita águas geladas entre 100 e 500 metros de profundidade no Mar de Barents e Groenlândia.'],
+      ['Sebaste-dourado (Redfish)', 'Sebastes norvegicus', 'arctic', 'mar', 2, 1.5, 12, 35, 85, 'Pouco Preocupante', 'heavy', '#dc2626', '#fb923c', '#ef4444', 'Peixe de águas profundas vermelho-brilhante que vive ao longo da plataforma continental ártica.', 'É vivíparo: a fêmea libera milhares de larvas já eclodidas diretamente no oceano.'],
+      ['Peixe-lapa (Lumpfish)', 'Cyclopterus lumpus', 'arctic', 'mar', 2, 1.0, 6.5, 25, 55, 'Quase Ameaçada', 'disc', '#0d9488', '#f97316', '#115e59', 'Peixe roliço sem escamas com nadadeiras pélvicas fundidas em uma ventosa abdominal.', 'Usa sua ventosa para prender-se firmemente às rochas contra as fortes correntes árticas.'],
+      ['Escorpião-marinho-ártico', 'Myoxocephalus scorpius', 'arctic', 'mar', 1, 0.4, 2.5, 22, 48, 'Pouco Preocupante', 'heavy', '#78350f', '#f97316', '#1e293b', 'Peixe demersal de cabeça grande e espinhosa comum nos fiordes gelados do Ártico.', 'Possui proteínas anticongelantes naturais que protegem seus tecidos em temperaturas negativas.'],
+      ['Enguia-de-areia-ártica', 'Ammodytes dubius', 'arctic', 'mar', 1, 0.04, 0.18, 15, 32, 'Pouco Preocupante', 'elongated', '#0284c7', '#f8fafc', '#94a3b8', 'Peixe fino e alongado que se enterra rapidamente na areia do fundo marinho ao menor sinal de perigo.', 'Serve de alimento vital para papagaios-do-mar e baleias jubarte no norte.'],
+      ['Arenque-do-Atlântico', 'Clupea harengus', 'arctic', 'mar', 1, 0.15, 0.6, 20, 40, 'Pouco Preocupante', 'sleek', '#0369a1', '#f8fafc', '#38bdf8', 'Um dos peixes mais abundantes da história do Atlântico Norte, formando supercardumes gigantescos.', 'Comunica-se à noite emitindo bolhas de ar pela bexiga natatória que produzem sons agudos.'],
+      ['Quimera-coelho (Ratfish)', 'Chimaera monstrosa', 'arctic', 'mar', 3, 1.0, 5.5, 55, 115, 'Vulnerável', 'shark', '#64748b', '#e2e8f0', '#334155', 'Parente cartilaginoso distante dos tubarões com olhos verdes grandes e cauda afilada.', 'Habita águas profundas e escuras do Atlântico Norte e Ártico, caçando moluscos pelo olfato.'],
+      ['Tubarão-salmão', 'Lamna ditropis', 'arctic', 'mar', 4, 65, 320, 180, 300, 'Pouco Preocupante', 'shark', '#334155', '#f8fafc', '#0f172a', 'Tubarão robusto das águas subárticas do Pacífico Norte que se parece com um pequeno tubarão-branco.', 'Consegue manter a temperatura de seu corpo até 15 °C mais quente que a água gelada ao redor!'],
+      ['Raia-estrelada-ártica', 'Amblyraja radiata', 'arctic', 'mar', 3, 2.5, 14, 50, 95, 'Vulnerável', 'flat', '#78350f', '#f8fafc', '#451a03', 'Raia resistente das águas frias do Atlântico Norte e Ártico com fileira central de grandes espinhos.', 'Patrulha fundos arenosos e rochosos a profundidades de até 1.000 metros.']
+    ];
+
+    function buildFullFishDatabase() {
+      const list = [...BASE_FISH_DATABASE];
+      EXTRA_SPECIES_RAW.forEach((item, index) => {
+        const [
+          name, scientific, region, env, difficulty,
+          minWeight, maxWeight, minLength, maxLength,
+          status, bodyShape, primary, belly, fin, bio, fact
+        ] = item;
+        const slug = name
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^a-z0-9]+/g, '_')
+          .replace(/^_|_$/g, '');
+        list.push({
+          id: `${slug}_${index}`,
+          name,
+          scientific,
+          region,
+          env,
+          difficulty,
+          minWeight,
+          maxWeight,
+          minLength,
+          maxLength,
+          status,
+          bodyShape,
+          colors: { primary, belly, fin, stripe: fin },
+          bio,
+          fact
+        });
+      });
+      return list;
+    }
+
+    const FISH_DATABASE = buildFullFishDatabase(); // Exactly 200 real-life species!
+
+    /* ==========================================================================
+       4. PERSISTENT SAVE STATE, ECONOMY, MARKET STALL & BOAT/EQUIPMENT SHOP
+       ========================================================================== */
+    const STORAGE_KEY = 'pesca_mundial_save_v2';
+    let saveData = {
+      money: 30,
+      totalCatches: 0,
+      discovered: {}, // { fishId: { count, maxWeight, maxLength } }
+      inventory: [],  // [{ uid, fishId, weight, length, price }]
+      stall: [],      // [{ uid, fishId, weight, length, price, listedAt, nextCheckAt }]
+      upgrades: {
+        rod: 1,       // 1..5 -> Wider green catch bar + faster reel
+        reel: 1,      // 1..5 -> Faster reeling progress + more cast distance
+        bait: 1,      // 1..5 -> Higher chance of rare/legendary fish + faster bites
+        boat: 0       // 0 = Sem Barco (apenas Rio América do Sul), 1 = Barco Costeiro (Mar + Américas), 2 = Navio Oceânico (Todas regiões do mundo)
+      }
+    };
+
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('pesca_mundial_save_v1');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          saveData.money = typeof parsed.money === 'number' ? parsed.money : 30;
+          saveData.totalCatches = parsed.totalCatches || 0;
+          saveData.discovered = parsed.discovered || {};
+          saveData.inventory = Array.isArray(parsed.inventory) ? parsed.inventory : [];
+          saveData.stall = Array.isArray(parsed.stall) ? parsed.stall : [];
+          if (parsed.upgrades) {
+            saveData.upgrades = { ...saveData.upgrades, ...parsed.upgrades };
+          }
+        }
+      }
+    } catch (e) {}
+
+    function persistSave() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData));
+      } catch (e) {}
+    }
+
+    function calculateFishSalePrice(fish, weight) {
+      const baseByDiff = { 1: 12, 2: 28, 3: 65, 4: 160 };
+      const base = baseByDiff[fish.difficulty] || 15;
+      const weightRatio = (weight - fish.minWeight) / Math.max(0.1, fish.maxWeight - fish.minWeight);
+      const bonus = Math.round(base * (0.35 * Math.max(0, Math.min(1, weightRatio))));
+      return base + bonus;
+    }
+
+    const STALL_MAX_SLOTS = 6;
+
+    const SHOP_ITEMS = [
+      {
+        key: 'boat',
+        title: 'Embarcação & Navegação',
+        icon: '🚤',
+        maxLevel: 2,
+        levels: [
+          {
+            level: 0,
+            name: 'Pesca na Margem (Atual)',
+            desc: 'Acesso aos rios da América do Sul.',
+            cost: 0
+          },
+          {
+            level: 1,
+            name: 'Barco a Motor Costeiro',
+            desc: 'Desbloqueia pesca no MAR (Água Salgada) e viagens para América do Norte!',
+            cost: 120
+          },
+          {
+            level: 2,
+            name: 'Navio Expedicionário Global',
+            desc: 'Desbloqueia TODAS as 6 regiões do mundo (Europa, Ásia, África e Ártico)!',
+            cost: 420
+          }
+        ]
+      },
+      {
+        key: 'rod',
+        title: 'Vara de Pesca Reforçada',
+        icon: '🎣',
+        maxLevel: 5,
+        levels: [
+          { level: 1, name: 'Vara de Bambu (Nv. 1)', desc: 'Tamanho padrão da barra de equilíbrio.', cost: 0 },
+          { level: 2, name: 'Vara de Fibra de Vidro (Nv. 2)', desc: '+15% na largura da barra verde de captura.', cost: 65 },
+          { level: 3, name: 'Vara de Grafite Pro (Nv. 3)', desc: '+30% na largura da barra verde e maior estabilidade.', cost: 160 },
+          { level: 4, name: 'Vara de Carbono Toray (Nv. 4)', desc: '+45% na largura da barra verde contra peixes difíceis.', cost: 340 },
+          { level: 5, name: 'Vara Titânio Lendária (Nv. 5)', desc: '+60% na largura da barra verde para enfrentar gigantes!', cost: 680 }
+        ]
+      },
+      {
+        key: 'reel',
+        title: 'Molinete & Linha de Alta Resistência',
+        icon: '⚙️',
+        maxLevel: 5,
+        levels: [
+          { level: 1, name: 'Molinete Simples (Nv. 1)', desc: 'Velocidade normal de recolhimento.', cost: 0 },
+          { level: 2, name: 'Molinete Rolamentado (Nv. 2)', desc: '+20% mais rápido para preencher a captura.', cost: 55 },
+          { level: 3, name: 'Carretilha Oceânica (Nv. 3)', desc: '+40% velocidade de recolhimento e arremesso mais longo.', cost: 145 },
+          { level: 4, name: 'Carretilha de Engrenagem Dupla (Nv. 4)', desc: '+65% velocidade de recolhimento.', cost: 310 },
+          { level: 5, name: 'Molinete Elétrico Abissal (Nv. 5)', desc: '+90% velocidade de recolhimento!', cost: 620 }
+        ]
+      },
+      {
+        key: 'bait',
+        title: 'Kit de Iscas & Sonar',
+        icon: '🪱',
+        maxLevel: 5,
+        levels: [
+          { level: 1, name: 'Minhoca Comum (Nv. 1)', desc: 'Chance padrão de espécies raras.', cost: 0 },
+          { level: 2, name: 'Isca Artificial Articulada (Nv. 2)', desc: 'Peixes mordem 15% mais rápido + maior chance de ★★/★★★.', cost: 50 },
+          { level: 3, name: 'Isca Viva & Atrativo (Nv. 3)', desc: 'Peixes mordem 25% mais rápido + bônus para espécies ★★★.', cost: 135 },
+          { level: 4, name: 'Sonar Portátil + Isca Pro (Nv. 4)', desc: 'Mordidas 35% mais rápidas + alto índice de Lendários ★★★★.', cost: 290 },
+          { level: 5, name: 'Sonar Satélite + Isca Mestra (Nv. 5)', desc: 'Mordidas quase imediatas + máxima atração de Lendários!', cost: 580 }
+        ]
+      }
+    ];
+
+    function isRegionUnlocked(regionId) {
+      if (regionId === 'south_america') return true;
+      if (regionId === 'north_america') return saveData.upgrades.boat >= 1;
+      return saveData.upgrades.boat >= 2;
+    }
+
+    function isMarUnlocked() {
+      return saveData.upgrades.boat >= 1;
+    }
+
+    /* ==========================================================================
+       1. SOUND ENGINE (Web Audio API Synthesizer - Zero External Assets)
+       ========================================================================== */
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+      playTone(freq, type, duration, vol = 0.15, slideFreq = null) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+          if (slideFreq) {
+            osc.frequency.exponentialRampToValueAtTime(slideFreq, this.ctx.currentTime + duration);
+          }
+          gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + duration);
+        } catch (e) {}
+      }
+      cast() {
+        this.playTone(260, 'triangle', 0.25, 0.14, 680);
+      }
+      splash() {
+        this.playTone(180, 'sine', 0.35, 0.2, 65);
+        setTimeout(() => this.playTone(340, 'sine', 0.2, 0.1, 140), 60);
+      }
+      bite() {
+        this.playTone(587.33, 'square', 0.12, 0.16, 880);
+        setTimeout(() => this.playTone(880, 'square', 0.18, 0.18, 1174.66), 90);
+      }
+      reelTick() {
+        this.playTone(520, 'triangle', 0.04, 0.06, 420);
+      }
+      catchSuccess() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, idx) => {
+          setTimeout(() => this.playTone(n, 'triangle', 0.28, 0.18), idx * 95);
+        });
+      }
+      escape() {
+        this.playTone(330, 'sawtooth', 0.25, 0.12, 160);
+        setTimeout(() => this.playTone(220, 'sawtooth', 0.35, 0.12, 110), 150);
+      }
+    }
+    const sfx = new SoundEngine();
+
+    /* ==========================================================================
+       2. WORLD REGIONS & ENVIRONMENTS DATABASE
+       ========================================================================== */
+    const REGIONS = [
+      {
+        id: 'south_america',
+        name: 'América do Sul',
+        flag: '🇧🇷',
+        rioTitle: 'Bacia Amazônica',
+        rioSub: 'América do Sul • Rio Tropical',
+        marTitle: 'Costa de Fernando de Noronha',
+        marSub: 'América do Sul • Atlântico Tropical',
+        skyTop: '#0f2942',
+        skyBottom: '#38bdf8',
+        waterRio: ['#065f46', '#047857', '#022c22'],
+        waterMar: ['#0284c7', '#0369a1', '#082f49'],
+        accent: '#34d399'
+      },
+      {
+        id: 'north_america',
+        name: 'América do Norte',
+        flag: '🇺🇸',
+        rioTitle: 'Rios do Alasca & Yukon',
+        rioSub: 'América do Norte • Rio Temperado',
+        marTitle: 'Corrente da Califórnia',
+        marSub: 'América do Norte • Pacífico Norte',
+        skyTop: '#1e293b',
+        skyBottom: '#7dd3fc',
+        waterRio: ['#0f766e', '#115e59', '#042f2e'],
+        waterMar: ['#0369a1', '#1d4ed8', '#0f172a'],
+        accent: '#38bdf8'
+      },
+      {
+        id: 'europe',
+        name: 'Europa',
+        flag: '🇪🇺',
+        rioTitle: 'Vale do Rio Danúbio',
+        rioSub: 'Europa • Rio Continental',
+        marTitle: 'Mar Mediterrâneo',
+        marSub: 'Europa • Costa Azul',
+        skyTop: '#1e1b4b',
+        skyBottom: '#93c5fd',
+        waterRio: ['#15803d', '#166534', '#052e16'],
+        waterMar: ['#0284c7', '#0e7490', '#083344'],
+        accent: '#60a5fa'
+      },
+      {
+        id: 'asia',
+        name: 'Ásia',
+        flag: '🇯🇵',
+        rioTitle: 'Rio Mekong',
+        rioSub: 'Ásia • Rio Monçônico',
+        marTitle: 'Mar de Coral & Okinawa',
+        marSub: 'Ásia • Indo-Pacífico',
+        skyTop: '#31102f',
+        skyBottom: '#f472b6',
+        waterRio: ['#4d7c0f', '#3f6212', '#1a2e05'],
+        waterMar: ['#06b6d4', '#0284c7', '#0c4a6e'],
+        accent: '#f472b6'
+      },
+      {
+        id: 'africa',
+        name: 'África',
+        flag: '🇿🇦',
+        rioTitle: 'Delta do Okavango & Nilo',
+        rioSub: 'África • Rio de Savana',
+        marTitle: 'Canal de Moçambique',
+        marSub: 'África • Oceano Índico',
+        skyTop: '#451a03',
+        skyBottom: '#fb923c',
+        waterRio: ['#0d9488', '#115e59', '#042f2e'],
+        waterMar: ['#0e7490', '#155e75', '#083344'],
+        accent: '#fb923c'
+      },
+      {
+        id: 'arctic',
+        name: 'Ártico',
+        flag: '🇮🇸',
+        rioTitle: 'Rios Glaciais da Islândia',
+        rioSub: 'Ártico • Águas Subglaciais',
+        marTitle: 'Mar da Groenlândia',
+        marSub: 'Ártico • Oceano Glacial',
+        skyTop: '#090d16',
+        skyBottom: '#67e8f9',
+        waterRio: ['#0891b2', '#155e75', '#082f49'],
+        waterMar: ['#1e3a8a', '#172554', '#020617'],
+        accent: '#22d3ee'
+      }
+    ];
+
+    /* ==========================================================================
+       5. GAME STATE & CONFIGURATION
+       ========================================================================== */
+    const gameState = {
+      regionId: 'south_america',
+      env: 'rio', // 'rio' | 'mar'
+      phase: 'IDLE', // 'IDLE' | 'CHARGING' | 'CASTING' | 'WAITING' | 'BITING' | 'REELING'
+      castPower: 0,
+      castDir: 1,
+      bobber: { x: 0, y: 0, targetX: 0, targetY: 0, vy: 0, ripple: 0 },
+      waitTimer: 0,
+      biteTimer: 0,
+      biteMaxTime: 1.55,
+      activeFish: null,
+      // Reeling mini-game state
+      reelProgress: 32, // 0 to 100 (100 = caught, 0 = escaped)
+      fishPos: 50,      // 0 to 100 along tension track
+      fishTargetPos: 50,
+      fishMoveTimer: 0,
+      catchBarPos: 50,  // Player controlled green zone center (0 to 100)
+      catchBarSize: 28, // Width of player zone (smaller for harder fish)
+      isHoldingReel: false,
+      ambientFishes: [],
+      particles: [],
+      time: 0
+    };
+
+    /* ==========================================================================
+       6. CANVAS SETUP & RESPONSIVE RESIZING
+       ========================================================================== */
+    const wrapper = document.getElementById('game-wrapper');
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    let W = 800;
+    let H = 500;
+    let waterLineY = 210;
+
+    function resizeCanvas() {
+      const rect = wrapper.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = rect.width;
+      H = rect.height;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      waterLineY = H * 0.42;
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    /* ==========================================================================
+       7. PROCEDURAL FISH ILLUSTRATOR (Draws distinct species silhouettes & colors)
+       ========================================================================== */
+    function drawFishIllustration(targetCtx, fish, cx, cy, scale = 1, flipX = false, swimPhase = 0, silhouetteOnly = false) {
+      targetCtx.save();
+      targetCtx.translate(cx, cy);
+      if (flipX) targetCtx.scale(-1, 1);
+      targetCtx.scale(scale, scale);
+
+      const wag = Math.sin(swimPhase * 7) * 5;
+      const c = silhouetteOnly
+        ? { primary: '#1e293b', belly: '#1e293b', fin: '#0f172a', stripe: '#0f172a' }
+        : fish.colors;
+
+      // Body dimensions by shape
+      let rx = 44, ry = 18;
+      if (fish.bodyShape === 'disc') { rx = 32; ry = 25; }
+      else if (fish.bodyShape === 'elongated') { rx = 56; ry = 13; }
+      else if (fish.bodyShape === 'heavy') { rx = 48; ry = 23; }
+      else if (fish.bodyShape === 'shark') { rx = 56; ry = 16; }
+      else if (fish.bodyShape === 'sword') { rx = 50; ry = 15; }
+      else if (fish.bodyShape === 'tuna') { rx = 48; ry = 20; }
+      else if (fish.bodyShape === 'sunfish') { rx = 30; ry = 30; }
+      else if (fish.bodyShape === 'flat') { rx = 46; ry = 21; }
+
+      // Tail Fin
+      targetCtx.fillStyle = c.fin;
+      targetCtx.beginPath();
+      if (fish.bodyShape === 'sunfish') {
+        targetCtx.moveTo(-rx * 0.85, -ry * 0.7);
+        targetCtx.quadraticCurveTo(-rx * 1.15, 0, -rx * 0.85, ry * 0.7);
+      } else if (fish.bodyShape === 'shark' || fish.bodyShape === 'tuna' || fish.bodyShape === 'sword') {
+        targetCtx.moveTo(-rx * 0.85, 0);
+        targetCtx.lineTo(-rx * 1.32, -ry * 1.15 + wag * 0.6);
+        targetCtx.lineTo(-rx * 1.08, wag * 0.4);
+        targetCtx.lineTo(-rx * 1.28, ry * 1.05 + wag * 0.6);
+      } else {
+        targetCtx.moveTo(-rx * 0.82, 0);
+        targetCtx.lineTo(-rx * 1.25, -ry * 0.85 + wag);
+        targetCtx.quadraticCurveTo(-rx * 1.12, wag * 0.5, -rx * 1.25, ry * 0.85 + wag);
+      }
+      targetCtx.closePath();
+      targetCtx.fill();
+
+      // Dorsal Fin
+      targetCtx.fillStyle = c.fin;
+      targetCtx.beginPath();
+      if (fish.bodyShape === 'shark') {
+        targetCtx.moveTo(-6, -ry * 0.85);
+        targetCtx.lineTo(-18, -ry * 1.85);
+        targetCtx.lineTo(10, -ry * 0.85);
+      } else if (fish.bodyShape === 'sunfish') {
+        targetCtx.moveTo(-8, -ry * 0.85);
+        targetCtx.lineTo(-14, -ry * 1.95);
+        targetCtx.lineTo(8, -ry * 0.85);
+      } else if (fish.bodyShape === 'lion') {
+        for (let i = -24; i <= 14; i += 7) {
+          targetCtx.moveTo(i, -ry * 0.8);
+          targetCtx.lineTo(i - 4, -ry * 1.65);
+          targetCtx.lineTo(i + 3, -ry * 0.8);
+        }
+      } else {
+        targetCtx.moveTo(-rx * 0.45, -ry * 0.82);
+        targetCtx.quadraticCurveTo(0, -ry * 1.55, rx * 0.25, -ry * 0.82);
+      }
+      targetCtx.closePath();
+      targetCtx.fill();
+
+      // Bottom / Anal Fin
+      if (fish.bodyShape === 'sunfish') {
+        targetCtx.beginPath();
+        targetCtx.moveTo(-8, ry * 0.85);
+        targetCtx.lineTo(-14, ry * 1.95);
+        targetCtx.lineTo(8, ry * 0.85);
+        targetCtx.closePath();
+        targetCtx.fill();
+      } else {
+        targetCtx.beginPath();
+        targetCtx.moveTo(-rx * 0.45, ry * 0.78);
+        targetCtx.lineTo(-rx * 0.2, ry * 1.25);
+        targetCtx.lineTo(rx * 0.05, ry * 0.82);
+        targetCtx.closePath();
+        targetCtx.fill();
+      }
+
+      // Swordfish Bill
+      if (fish.bodyShape === 'sword') {
+        targetCtx.fillStyle = c.primary;
+        targetCtx.beginPath();
+        targetCtx.moveTo(rx * 0.85, -3);
+        targetCtx.lineTo(rx * 1.75, 0);
+        targetCtx.lineTo(rx * 0.85, 3);
+        targetCtx.closePath();
+        targetCtx.fill();
+      }
+
+      // Main Body Gradient
+      const grad = targetCtx.createLinearGradient(0, -ry, 0, ry);
+      grad.addColorStop(0, c.primary);
+      grad.addColorStop(0.58, c.primary);
+      grad.addColorStop(1, c.belly);
+      targetCtx.fillStyle = grad;
+
+      targetCtx.beginPath();
+      targetCtx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+      targetCtx.fill();
+
+      if (!silhouetteOnly) {
+        // Stripes / Markings
+        targetCtx.save();
+        targetCtx.clip();
+        targetCtx.fillStyle = c.stripe;
+        targetCtx.globalAlpha = 0.45;
+        if (fish.bodyShape === 'disc' || fish.bodyShape === 'bass' || fish.bodyShape === 'lion') {
+          for (let sx = -rx * 0.55; sx <= rx * 0.45; sx += rx * 0.34) {
+            targetCtx.fillRect(sx, -ry, 6, ry * 2);
+          }
+        } else {
+          // Lateral line
+          targetCtx.fillRect(-rx * 0.75, -1.5, rx * 1.4, 3);
+        }
+        targetCtx.restore();
+
+        // Pectoral Side Fin
+        targetCtx.fillStyle = c.fin;
+        targetCtx.globalAlpha = 0.85;
+        targetCtx.beginPath();
+        targetCtx.moveTo(rx * 0.12, ry * 0.15);
+        targetCtx.lineTo(-rx * 0.18, ry * 0.65 + wag * 0.4);
+        targetCtx.lineTo(-rx * 0.05, ry * 0.12);
+        targetCtx.closePath();
+        targetCtx.fill();
+        targetCtx.globalAlpha = 1;
+
+        // Eye
+        const eyeX = rx * 0.62;
+        const eyeY = -ry * 0.22;
+        targetCtx.fillStyle = '#ffffff';
+        targetCtx.beginPath();
+        targetCtx.arc(eyeX, eyeY, Math.max(3.2, ry * 0.2), 0, Math.PI * 2);
+        targetCtx.fill();
+
+        targetCtx.fillStyle = '#0f172a';
+        targetCtx.beginPath();
+        targetCtx.arc(eyeX + 1, eyeY, Math.max(1.8, ry * 0.11), 0, Math.PI * 2);
+        targetCtx.fill();
+      } else {
+        // Mystery Question Mark on Silhouette
+        targetCtx.fillStyle = 'rgba(255,255,255,0.22)';
+        targetCtx.font = 'bold 18px Fredoka, sans-serif';
+        targetCtx.textAlign = 'center';
+        targetCtx.textBaseline = 'middle';
+        targetCtx.fillText('?', 0, 1);
+      }
+
+      targetCtx.restore();
+    }
+
+    /* ==========================================================================
+       8. AMBIENT UNDERWATER SCHOOL & PARTICLES
+       ========================================================================== */
+    function spawnAmbientSchool() {
+      gameState.ambientFishes = [];
+      const pool = getLocalFishPool();
+      for (let i = 0; i < 6; i++) {
+        const template = pool[i % pool.length];
+        const dir = Math.random() > 0.5 ? 1 : -1;
+        gameState.ambientFishes.push({
+          fish: template,
+          x: Math.random() * W,
+          y: waterLineY + 45 + Math.random() * (H - waterLineY - 85),
+          vx: dir * (18 + Math.random() * 28),
+          scale: 0.45 + template.difficulty * 0.12,
+          phase: Math.random() * 10
+        });
+      }
+    }
+
+    function addSplashParticles(x, y, count = 14, color = '#e0f2fe') {
+      for (let i = 0; i < count; i++) {
+        const angle = -Math.PI + Math.random() * Math.PI;
+        const speed = 50 + Math.random() * 150;
+        gameState.particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 40,
+          life: 0.55 + Math.random() * 0.35,
+          maxLife: 0.9,
+          size: 2.5 + Math.random() * 3.5,
+          color
+        });
+      }
+    }
+
+    /* ==========================================================================
+       9. REGION & ENVIRONMENT SELECTION LOGIC
+       ========================================================================== */
+    function getLocalFishPool() {
+      return FISH_DATABASE.filter(
+        f => f.region === gameState.regionId && f.env === gameState.env
+      );
+    }
+
+    function renderRegionButtons() {
+      const container = document.getElementById('region-selector');
+      container.innerHTML = '';
+      REGIONS.forEach(reg => {
+        const isActive = reg.id === gameState.regionId;
+        const unlocked = isRegionUnlocked(reg.id);
+        const btn = document.createElement('button');
+        btn.className = `btn-tactile shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 border transition-all ${
+          isActive
+            ? 'bg-cyan-500/20 border-cyan-400 text-white shadow-md shadow-cyan-500/10'
+            : unlocked
+              ? 'bg-slate-950/60 border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-700'
+              : 'bg-slate-950/40 border-slate-800/60 text-slate-500 hover:border-sky-500/40'
+        }`;
+        btn.innerHTML = `<span>${unlocked ? reg.flag : '🔒'}</span><span>${reg.name}</span>`;
+        btn.onclick = () => {
+          if (!unlocked) {
+            const reqBoat = reg.id === 'north_america' ? 'Barco a Motor (R$ 120)' : 'Navio Expedicionário (R$ 420)';
+            showToast(`🚤 Compre o ${reqBoat} na Loja para viajar para ${reg.name}!`);
+            return;
+          }
+          setRegion(reg.id);
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function setRegion(regionId) {
+      if (gameState.phase === 'REELING') return;
+      if (!isRegionUnlocked(regionId)) return;
+      gameState.regionId = regionId;
+      resetFishingToIdle();
+      renderRegionButtons();
+      updateLocationHUD();
+      spawnAmbientSchool();
+    }
+
+    function setEnvironment(env) {
+      if (gameState.phase === 'REELING') return;
+      if (env === 'mar' && !isMarUnlocked()) {
+        showToast('🚤 Compre o Barco na Loja (R$ 120) para pescar no Mar!');
+        return;
+      }
+      gameState.env = env;
+      resetFishingToIdle();
+
+      const btnRio = document.getElementById('btn-env-rio');
+      const btnMar = document.getElementById('btn-env-mar');
+      const lockSpan = document.getElementById('env-mar-lock');
+      if (lockSpan) lockSpan.textContent = isMarUnlocked() ? '🌊' : '🔒';
+
+      if (env === 'rio') {
+        btnRio.className = 'btn-tactile flex-1 sm:flex-initial px-4 py-1.5 rounded-lg font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all bg-emerald-500 text-slate-950 shadow-md';
+        btnMar.className = 'btn-tactile flex-1 sm:flex-initial px-4 py-1.5 rounded-lg font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all text-slate-400 hover:text-white';
+      } else {
+        btnMar.className = 'btn-tactile flex-1 sm:flex-initial px-4 py-1.5 rounded-lg font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all bg-sky-500 text-slate-950 shadow-md';
+        btnRio.className = 'btn-tactile flex-1 sm:flex-initial px-4 py-1.5 rounded-lg font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all text-slate-400 hover:text-white';
+      }
+
+      updateLocationHUD();
+      spawnAmbientSchool();
+    }
+
+    function updateLocationHUD() {
+      const reg = REGIONS.find(r => r.id === gameState.regionId);
+      document.getElementById('hud-region-flag').textContent = reg.flag;
+      document.getElementById('hud-location-title').textContent =
+        gameState.env === 'rio' ? reg.rioTitle : reg.marTitle;
+      document.getElementById('hud-location-sub').textContent =
+        gameState.env === 'rio' ? reg.rioSub : reg.marSub;
+
+      const localPool = getLocalFishPool();
+      const unlockedCount = localPool.filter(f => saveData.discovered[f.id]).length;
+      document.getElementById('hud-local-progress').textContent =
+        `${unlockedCount}/${localPool.length} descobertas`;
+    }
+
+    function updateAllStatsUI() {
+      const totalSpecies = FISH_DATABASE.length;
+      const unlocked = Object.keys(saveData.discovered).length;
+      document.getElementById('stat-money').textContent = `R$ ${saveData.money}`;
+      document.getElementById('badge-stall-count').textContent = `${saveData.stall.length}/${STALL_MAX_SLOTS}`;
+      document.getElementById('badge-species-mobile').textContent = `${unlocked}/${totalSpecies}`;
+      document.getElementById('ency-progress-text').textContent = `${unlocked} / ${totalSpecies}`;
+
+      const lockSpan = document.getElementById('env-mar-lock');
+      if (lockSpan) lockSpan.textContent = isMarUnlocked() ? '🌊' : '🔒';
+
+      const marketMoneyEl = document.getElementById('market-money-display');
+      if (marketMoneyEl) marketMoneyEl.textContent = `R$ ${saveData.money}`;
+      const shopMoneyEl = document.getElementById('shop-money-display');
+      if (shopMoneyEl) shopMoneyEl.textContent = `R$ ${saveData.money}`;
+
+      updateLocationHUD();
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const el = document.getElementById('game-toast');
+      document.getElementById('game-toast-text').textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-[-8px]');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-[-8px]');
+        el.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    /* ==========================================================================
+       10. FISHING MECHANICS & INPUT HANDLERS
+       ========================================================================== */
+    function resetFishingToIdle() {
+      gameState.phase = 'IDLE';
+      gameState.castPower = 0;
+      gameState.activeFish = null;
+      gameState.isHoldingReel = false;
+      updateActionUI();
+    }
+
+    function pickFishByDifficultyAndCast(power) {
+      const pool = getLocalFishPool();
+      const baitLvl = saveData.upgrades.bait || 1;
+      const luckBonus = (baitLvl - 1) * 0.14;
+      const effectivePower = Math.min(1.35, power + luckBonus);
+
+      // Higher cast power & better bait increase odds for harder/rarer species
+      const weights = pool.map(fish => {
+        if (fish.difficulty === 1) return Math.max(12, 55 - effectivePower * 28);
+        if (fish.difficulty === 2) return 30 + effectivePower * 10;
+        if (fish.difficulty === 3) return 12 + effectivePower * 30;
+        return 4 + Math.pow(effectivePower, 2) * 28; // Legendary
+      });
+      const total = weights.reduce((a, b) => a + b, 0);
+      let roll = Math.random() * total;
+      for (let i = 0; i < pool.length; i++) {
+        roll -= weights[i];
+        if (roll <= 0) return pool[i];
+      }
+      return pool[0];
+    }
+
+    function handlePressDown() {
+      // Ignore if any modal is open
+      if (!document.getElementById('catch-modal').classList.contains('hidden')) return;
+      if (!document.getElementById('encyclopedia-modal').classList.contains('hidden')) return;
+      if (!document.getElementById('market-modal').classList.contains('hidden')) return;
+      if (!document.getElementById('shop-modal').classList.contains('hidden')) return;
+
+      sfx.init();
+
+      if (gameState.phase === 'IDLE') {
+        gameState.phase = 'CHARGING';
+        gameState.castPower = 0.1;
+        gameState.castDir = 1;
+        updateActionUI();
+      } else if (gameState.phase === 'WAITING') {
+        // Pulled too early
+        showToast('⚠️ Puxou cedo demais! Aguarde o peixe morder.');
+        sfx.escape();
+        resetFishingToIdle();
+      } else if (gameState.phase === 'BITING') {
+        // Hooked the fish! Start Reeling Mini-game
+        startReelingMiniGame();
+      } else if (gameState.phase === 'REELING') {
+        gameState.isHoldingReel = true;
+      }
+    }
+
+    function handlePressUp() {
+      if (gameState.phase === 'CHARGING') {
+        // Release cast
+        sfx.cast();
+        gameState.phase = 'CASTING';
+        const minX = W * 0.34;
+        const maxX = W * 0.86;
+        gameState.bobber.x = W * 0.16;
+        gameState.bobber.y = waterLineY - 55;
+        gameState.bobber.targetX = minX + (maxX - minX) * gameState.castPower;
+        gameState.bobber.targetY = waterLineY + 24 + gameState.castPower * (H * 0.25);
+        gameState.bobber.vy = -240 - gameState.castPower * 160;
+        updateActionUI();
+      } else if (gameState.phase === 'REELING') {
+        gameState.isHoldingReel = false;
+      }
+    }
+
+    function startReelingMiniGame() {
+      const fish = pickFishByDifficultyAndCast(gameState.castPower);
+      gameState.activeFish = fish;
+      gameState.phase = 'REELING';
+      gameState.reelProgress = 34;
+      gameState.fishPos = 50;
+      gameState.fishTargetPos = 55;
+      gameState.catchBarPos = 50;
+      gameState.isHoldingReel = true;
+
+      // Difficulty scaling + Rod upgrade bonus
+      const barSizes = { 1: 36, 2: 29, 3: 23, 4: 18 };
+      const rodBonus = 1 + (saveData.upgrades.rod - 1) * 0.15;
+      gameState.catchBarSize = Math.min(58, (barSizes[fish.difficulty] || 26) * rodBonus);
+
+      sfx.bite();
+      addSplashParticles(gameState.bobber.x, gameState.bobber.y, 18, '#fef08a');
+      updateActionUI();
+    }
+
+    let lastCaughtItem = null;
+
+    function completeCatch() {
+      const fish = gameState.activeFish;
+      sfx.catchSuccess();
+      addSplashParticles(gameState.bobber.x, gameState.bobber.y, 26, '#38bdf8');
+
+      // Generate realistic weight & length within species range
+      const ratio = 0.25 + Math.random() * 0.75;
+      const weight = +(fish.minWeight + (fish.maxWeight - fish.minWeight) * ratio).toFixed(2);
+      const length = Math.round(fish.minLength + (fish.maxLength - fish.minLength) * ratio);
+      const salePrice = calculateFishSalePrice(fish, weight);
+
+      const prev = saveData.discovered[fish.id];
+      const isNewSpecies = !prev;
+      const isNewRecord = !prev || weight > prev.maxWeight;
+
+      saveData.totalCatches += 1;
+      if (!prev) {
+        saveData.discovered[fish.id] = {
+          count: 1,
+          maxWeight: weight,
+          maxLength: length
+        };
+      } else {
+        prev.count += 1;
+        if (weight > prev.maxWeight) prev.maxWeight = weight;
+        if (length > prev.maxLength) prev.maxLength = length;
+      }
+
+      const caughtEntry = {
+        uid: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        fishId: fish.id,
+        weight,
+        length,
+        price: salePrice
+      };
+      saveData.inventory.unshift(caughtEntry);
+      lastCaughtItem = caughtEntry;
+
+      persistSave();
+      updateAllStatsUI();
+      resetFishingToIdle();
+      openCatchModal(fish, weight, length, isNewSpecies, isNewRecord, salePrice);
+    }
+
+    function failCatch() {
+      sfx.escape();
+      showToast('💨 O peixe escapou da linha!');
+      resetFishingToIdle();
+    }
+
+    function updateActionUI() {
+      const btn = document.getElementById('btn-main-action');
+      const icon = document.getElementById('btn-action-icon');
+      const label = document.getElementById('btn-action-label');
+      const promptIcon = document.getElementById('canvas-prompt-icon');
+      const promptText = document.getElementById('canvas-prompt-text');
+      const promptPill = document.getElementById('canvas-prompt-pill');
+
+      btn.classList.remove('pulse-cta');
+
+      if (gameState.phase === 'IDLE') {
+        btn.classList.add('pulse-cta');
+        icon.textContent = '🎣';
+        label.textContent = 'SEGURE PARA LANÇAR';
+        promptIcon.textContent = '🎣';
+        promptText.textContent = 'Segure na água ou no botão para calibrar a força do arremesso!';
+        promptPill.className = 'inline-flex items-center gap-2 bg-slate-950/80 backdrop-blur-md border border-white/20 px-4 py-2 rounded-full text-xs sm:text-sm font-bold text-white shadow-2xl';
+      } else if (gameState.phase === 'CHARGING') {
+        icon.textContent = '⚡';
+        label.textContent = 'SOLTE PARA ARREMESSAR!';
+        promptIcon.textContent = '🎯';
+        promptText.textContent = 'Solte agora! Arremessos longos atraem espécies raras.';
+      } else if (gameState.phase === 'CASTING' || gameState.phase === 'WAITING') {
+        icon.textContent = '⏳';
+        label.textContent = 'AGUARDANDO FISGADA...';
+        promptIcon.textContent = '🌊';
+        promptText.textContent = 'Observe a boia... Puxe assim que aparecer o alerta!';
+      } else if (gameState.phase === 'BITING') {
+        btn.classList.add('pulse-cta');
+        icon.textContent = '❗';
+        label.textContent = 'FISGAR AGORA!';
+        promptIcon.textContent = '🔥';
+        promptText.textContent = 'PEIXE NA LINHA! Toque ou aperte ESPAÇO agora!';
+        promptPill.className = 'inline-flex items-center gap-2 bg-amber-500 text-slate-950 px-5 py-2 rounded-full text-xs sm:text-sm font-black shadow-2xl animate-bounce';
+      } else if (gameState.phase === 'REELING') {
+        icon.textContent = '💪';
+        label.textContent = 'SEGURE / SOLTE PARA EQUILIBRAR';
+        promptIcon.textContent = '🐟';
+        promptText.textContent = 'Mantenha o peixe dentro da barra verde!';
+        promptPill.className = 'inline-flex items-center gap-2 bg-slate-950/85 backdrop-blur-md border border-emerald-400/40 px-4 py-1.5 rounded-full text-xs font-bold text-emerald-300 shadow-xl';
+      }
+    }
+
+    function getDifficultyLabel(diff) {
+      if (diff === 1) return { stars: '★', text: 'Fácil', color: 'text-emerald-300' };
+      if (diff === 2) return { stars: '★★', text: 'Médio', color: 'text-sky-300' };
+      if (diff === 3) return { stars: '★★★', text: 'Difícil', color: 'text-purple-300' };
+      return { stars: '★★★★', text: 'Lendário', color: 'text-amber-300' };
+    }
+
+    /* ==========================================================================
+       11. MAIN UPDATE & RENDER LOOP
+       ========================================================================== */
+    let lastTimestamp = 0;
+    let reelSoundTimer = 0;
+
+    function update(dt) {
+      gameState.time += dt;
+
+      // Update ambient fishes
+      gameState.ambientFishes.forEach(af => {
+        af.x += af.vx * dt;
+        af.phase += dt;
+        if (af.vx > 0 && af.x > W + 70) af.x = -70;
+        if (af.vx < 0 && af.x < -70) af.x = W + 70;
+      });
+
+      // Update particles
+      for (let i = gameState.particles.length - 1; i >= 0; i--) {
+        const p = gameState.particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 360 * dt;
+        p.life -= dt;
+        if (p.life <= 0) gameState.particles.splice(i, 1);
+      }
+
+      // Phase updates
+      if (gameState.phase === 'CHARGING') {
+        gameState.castPower += gameState.castDir * dt * 1.15;
+        if (gameState.castPower >= 1) {
+          gameState.castPower = 1;
+          gameState.castDir = -1;
+        } else if (gameState.castPower <= 0.1) {
+          gameState.castPower = 0.1;
+          gameState.castDir = 1;
+        }
+      } else if (gameState.phase === 'CASTING') {
+        const b = gameState.bobber;
+        b.x += (b.targetX - b.x) * Math.min(1, dt * 6);
+        b.y += b.vy * dt;
+        b.vy += 680 * dt;
+        if (b.y >= b.targetY && b.vy > 0) {
+          b.y = b.targetY;
+          b.ripple = 1;
+          gameState.phase = 'WAITING';
+          const baitSpeedMult = Math.max(0.45, 1 - (saveData.upgrades.bait - 1) * 0.12);
+          gameState.waitTimer = (1.3 + Math.random() * 2.4) * baitSpeedMult;
+          sfx.splash();
+          addSplashParticles(b.x, b.y, 12);
+          updateActionUI();
+        }
+      } else if (gameState.phase === 'WAITING') {
+        gameState.bobber.ripple = (gameState.bobber.ripple + dt * 0.7) % 1;
+        gameState.waitTimer -= dt;
+        if (gameState.waitTimer <= 0) {
+          gameState.phase = 'BITING';
+          gameState.biteTimer = gameState.biteMaxTime;
+          sfx.bite();
+          addSplashParticles(gameState.bobber.x, gameState.bobber.y, 16, '#fde047');
+          updateActionUI();
+        }
+      } else if (gameState.phase === 'BITING') {
+        gameState.biteTimer -= dt;
+        if (gameState.biteTimer <= 0) {
+          showToast('💤 Demorou demais! O peixe soltou a isca.');
+          sfx.escape();
+          resetFishingToIdle();
+        }
+      } else if (gameState.phase === 'REELING') {
+        const fish = gameState.activeFish;
+        const diff = fish.difficulty;
+
+        // Player green bar physics
+        const barSpeed = 68;
+        if (gameState.isHoldingReel) {
+          gameState.catchBarPos += barSpeed * dt;
+        } else {
+          gameState.catchBarPos -= barSpeed * 0.92 * dt;
+        }
+        const halfBar = gameState.catchBarSize / 2;
+        gameState.catchBarPos = Math.max(halfBar, Math.min(100 - halfBar, gameState.catchBarPos));
+
+        // Fish erratic AI movement scaled by difficulty
+        gameState.fishMoveTimer -= dt;
+        if (gameState.fishMoveTimer <= 0) {
+          const interval = [1.1, 0.85, 0.62, 0.45][diff - 1];
+          gameState.fishMoveTimer = interval * (0.6 + Math.random() * 0.7);
+          const margin = 10;
+          gameState.fishTargetPos = margin + Math.random() * (100 - margin * 2);
+        }
+        const fishSpeed = [26, 40, 56, 74][diff - 1];
+        const delta = gameState.fishTargetPos - gameState.fishPos;
+        gameState.fishPos += Math.sign(delta) * Math.min(Math.abs(delta), fishSpeed * dt);
+
+        // Check overlap between fish and green zone
+        const inZone = Math.abs(gameState.fishPos - gameState.catchBarPos) <= halfBar + 2.5;
+        if (inZone) {
+          const reelSpeedMult = 1 + (saveData.upgrades.reel - 1) * 0.22;
+          const gainRate = ([28, 23, 19, 15.5][diff - 1]) * reelSpeedMult;
+          gameState.reelProgress += gainRate * dt;
+          reelSoundTimer -= dt;
+          if (reelSoundTimer <= 0) {
+            sfx.reelTick();
+            reelSoundTimer = 0.14;
+          }
+          if (Math.random() < 0.25) {
+            addSplashParticles(gameState.bobber.x, gameState.bobber.y, 1, '#bae6fd');
+          }
+        } else {
+          const drainRate = [15, 19, 23, 27][diff - 1];
+          gameState.reelProgress -= drainRate * dt;
+        }
+
+        if (gameState.reelProgress >= 100) {
+          gameState.reelProgress = 100;
+          completeCatch();
+        } else if (gameState.reelProgress <= 0) {
+          gameState.reelProgress = 0;
+          failCatch();
+        }
+      }
+    }
+
+    function drawScene() {
+      const reg = REGIONS.find(r => r.id === gameState.regionId);
+      ctx.clearRect(0, 0, W, H);
+
+      // 1. Sky Gradient
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, waterLineY);
+      skyGrad.addColorStop(0, reg.skyTop);
+      skyGrad.addColorStop(1, reg.skyBottom);
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, W, waterLineY);
+
+      // Sun / Moon Glow
+      ctx.save();
+      const sunX = W * 0.78;
+      const sunY = waterLineY * 0.34;
+      const sunGlow = ctx.createRadialGradient(sunX, sunY, 6, sunX, sunY, 75);
+      sunGlow.addColorStop(0, 'rgba(255, 251, 235, 0.9)');
+      sunGlow.addColorStop(0.4, 'rgba(253, 224, 71, 0.25)');
+      sunGlow.addColorStop(1, 'rgba(253, 224, 71, 0)');
+      ctx.fillStyle = sunGlow;
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, 75, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Distant Mountains / Horizon Silhouette
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.32)';
+      ctx.beginPath();
+      ctx.moveTo(0, waterLineY);
+      ctx.lineTo(W * 0.18, waterLineY - 46);
+      ctx.lineTo(W * 0.38, waterLineY - 18);
+      ctx.lineTo(W * 0.62, waterLineY - 58);
+      ctx.lineTo(W * 0.85, waterLineY - 22);
+      ctx.lineTo(W, waterLineY - 40);
+      ctx.lineTo(W, waterLineY);
+      ctx.closePath();
+      ctx.fill();
+
+      // 2. Water Gradient
+      const palette = gameState.env === 'rio' ? reg.waterRio : reg.waterMar;
+      const waterGrad = ctx.createLinearGradient(0, waterLineY, 0, H);
+      waterGrad.addColorStop(0, palette[0]);
+      waterGrad.addColorStop(0.45, palette[1]);
+      waterGrad.addColorStop(1, palette[2]);
+      ctx.fillStyle = waterGrad;
+      ctx.fillRect(0, waterLineY, W, H - waterLineY);
+
+      // Underwater Sunbeams
+      ctx.save();
+      ctx.globalAlpha = 0.08;
+      ctx.fillStyle = '#ffffff';
+      for (let i = 0; i < 4; i++) {
+        const bx = W * (0.25 + i * 0.18) + Math.sin(gameState.time * 0.7 + i) * 18;
+        ctx.beginPath();
+        ctx.moveTo(bx, waterLineY);
+        ctx.lineTo(bx + 45, waterLineY);
+        ctx.lineTo(bx + 110, H);
+        ctx.lineTo(bx + 20, H);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // 3. Ambient Swimming Fishes Underwater
+      gameState.ambientFishes.forEach(af => {
+        ctx.save();
+        ctx.globalAlpha = 0.42;
+        drawFishIllustration(ctx, af.fish, af.x, af.y, af.scale, af.vx < 0, af.phase, false);
+        ctx.restore();
+      });
+
+      // 4. Animated Water Surface Waves
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let x = 0; x <= W; x += 12) {
+        const wy = waterLineY + Math.sin(x * 0.025 + gameState.time * 3.2) * 3;
+        if (x === 0) ctx.moveTo(x, wy);
+        else ctx.lineTo(x, wy);
+      }
+      ctx.stroke();
+
+      // 5. Left Bank / Dock OR Boat (depending on boat upgrade & environment)
+      const dockY = waterLineY - 12;
+      const anglerX = W * 0.14;
+      const anglerY = dockY;
+
+      if (gameState.env === 'mar' || saveData.upgrades.boat > 0) {
+        // Draw Boat Hull floating on water!
+        const boatBob = Math.sin(gameState.time * 2.4) * 2.5;
+        const bx = W * 0.13;
+        const by = waterLineY + boatBob;
+        ctx.fillStyle = saveData.upgrades.boat >= 2 ? '#0284c7' : '#d97706';
+        ctx.beginPath();
+        ctx.moveTo(bx - 42, by - 8);
+        ctx.lineTo(bx + 48, by - 8);
+        ctx.lineTo(bx + 32, by + 10);
+        ctx.lineTo(bx - 30, by + 10);
+        ctx.closePath();
+        ctx.fill();
+
+        // White cabin / trim
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(bx - 34, by - 12, 74, 4);
+        if (saveData.upgrades.boat >= 2) {
+          ctx.fillStyle = '#e2e8f0';
+          ctx.fillRect(bx - 26, by - 26, 22, 14);
+        }
+      } else {
+        // Wooden Dock on Riverbank
+        ctx.fillStyle = '#451a03';
+        ctx.fillRect(0, dockY, W * 0.17, 12);
+        ctx.fillStyle = '#78350f';
+        ctx.fillRect(W * 0.04, dockY + 12, 8, H - dockY);
+        ctx.fillRect(W * 0.13, dockY + 12, 8, H - dockY);
+      }
+
+      // Angler character
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(anglerX, anglerY - 34, 7, 0, Math.PI * 2); // Head
+      ctx.fill();
+      // Hat
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(anglerX - 10, anglerY - 40, 20, 4);
+      // Torso
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(anglerX, anglerY - 26);
+      ctx.lineTo(anglerX - 2, anglerY - 8);
+      ctx.stroke();
+
+      // Fishing Rod
+      const rodTipX = anglerX + 46 + (gameState.phase === 'CHARGING' ? -gameState.castPower * 18 : 0);
+      const rodTipY = anglerY - 58 + (gameState.phase === 'REELING' ? Math.sin(gameState.time * 24) * 4 : 0);
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(anglerX + 4, anglerY - 18);
+      ctx.quadraticCurveTo(anglerX + 24, anglerY - 44, rodTipX, rodTipY);
+      ctx.stroke();
+
+      // 6. Fishing Line & Bobber
+      if (['CASTING', 'WAITING', 'BITING', 'REELING'].includes(gameState.phase)) {
+        const b = gameState.bobber;
+        const bobY = b.y + (gameState.phase === 'BITING' ? Math.sin(gameState.time * 32) * 6 : Math.sin(gameState.time * 3) * 2.5);
+
+        // Line
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(rodTipX, rodTipY);
+        ctx.quadraticCurveTo((rodTipX + b.x) * 0.5, Math.max(rodTipY, bobY) + 18, b.x, bobY);
+        ctx.stroke();
+
+        // Water ripple around bobber
+        if (gameState.phase !== 'CASTING') {
+          ctx.strokeStyle = `rgba(255, 255, 255, ${0.5 * (1 - b.ripple)})`;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.ellipse(b.x, bobY + 4, 8 + b.ripple * 26, 3 + b.ripple * 9, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Bobber body
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.arc(b.x, bobY - 3, 6.5, Math.PI, 0);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(b.x, bobY - 3, 6.5, 0, Math.PI);
+        ctx.fill();
+
+        // Exclamation Alert on Bite
+        if (gameState.phase === 'BITING') {
+          ctx.fillStyle = '#facc15';
+          ctx.font = '900 28px Fredoka, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('!', b.x, bobY - 22 + Math.sin(gameState.time * 28) * 3);
+        }
+      }
+
+      // 7. Particles
+      gameState.particles.forEach(p => {
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      // 8. Casting Power Gauge Overlay
+      if (gameState.phase === 'CHARGING') {
+        const barW = Math.min(260, W * 0.65);
+        const barH = 18;
+        const bx = (W - barW) / 2;
+        const by = waterLineY - 46;
+
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.beginPath();
+        ctx.roundRect(bx - 4, by - 4, barW + 8, barH + 8, 999);
+        ctx.fill();
+
+        const pGrad = ctx.createLinearGradient(bx, 0, bx + barW, 0);
+        pGrad.addColorStop(0, '#34d399');
+        pGrad.addColorStop(0.6, '#facc15');
+        pGrad.addColorStop(1, '#f43f5e');
+        ctx.fillStyle = pGrad;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, barW * gameState.castPower, barH, 999);
+        ctx.fill();
+      }
+
+      // 9. Reeling Tension Mini-Game Bar Overlay
+      if (gameState.phase === 'REELING') {
+        const trackW = Math.min(340, W * 0.82);
+        const trackH = 26;
+        const tx = (W - trackW) / 2;
+        const ty = waterLineY - 56;
+
+        // Outer Frame
+        ctx.fillStyle = 'rgba(9, 19, 31, 0.9)';
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(tx - 6, ty - 6, trackW + 12, trackH + 24, 16);
+        ctx.fill();
+        ctx.stroke();
+
+        // Track Background
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.roundRect(tx, ty, trackW, trackH, 10);
+        ctx.fill();
+
+        // Player Green Safe Zone
+        const zoneW = (gameState.catchBarSize / 100) * trackW;
+        const zoneX = tx + ((gameState.catchBarPos - gameState.catchBarSize / 2) / 100) * trackW;
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.45)';
+        ctx.strokeStyle = '#34d399';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(zoneX, ty + 1, zoneW, trackH - 2, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        // Fish Marker inside Track
+        const fishMarkerX = tx + (gameState.fishPos / 100) * trackW;
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(fishMarkerX, ty + trackH / 2, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Capture Progress Meter below track
+        const progY = ty + trackH + 6;
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.roundRect(tx, progY, trackW, 7, 999);
+        ctx.fill();
+
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.roundRect(tx, progY, trackW * (gameState.reelProgress / 100), 7, 999);
+        ctx.fill();
+      }
+    }
+
+    function gameLoop(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
+      lastTimestamp = timestamp;
+
+      update(dt);
+      drawScene();
+      requestAnimationFrame(gameLoop);
+    }
+
+    /* ==========================================================================
+       12. CATCH MODAL LOGIC (PROTECTED AGAINST ACCIDENTAL FRANTIC CLICKS)
+       ========================================================================== */
+    let lastCaughtFishId = null;
+    let catchModalOpenedAt = 0;
+
+    function openCatchModal(fish, weight, length, isNewSpecies, isNewRecord, salePrice = 15) {
+      lastCaughtFishId = fish.id;
+      catchModalOpenedAt = performance.now();
+      const modal = document.getElementById('catch-modal');
+      const diffInfo = getDifficultyLabel(fish.difficulty);
+      const reg = REGIONS.find(r => r.id === fish.region);
+
+      document.getElementById('catch-new-badge').classList.toggle('hidden', !isNewSpecies);
+      document.getElementById('catch-record-badge').classList.toggle('hidden', isNewSpecies || !isNewRecord);
+
+      const starsEl = document.getElementById('catch-stars');
+      starsEl.textContent = `${diffInfo.stars} ${diffInfo.text}`;
+      starsEl.className = `text-sm sm:text-base font-bold tracking-widest mb-0.5 ${diffInfo.color}`;
+
+      document.getElementById('catch-name').textContent = fish.name;
+      document.getElementById('catch-scientific').textContent = fish.scientific;
+      document.getElementById('catch-habitat-tag').textContent = `${fish.env === 'rio' ? 'Rio' : 'Mar'} • ${reg.name}`;
+      document.getElementById('catch-weight').textContent = `${weight} kg`;
+      document.getElementById('catch-length').textContent = `${length} cm`;
+      document.getElementById('catch-status').textContent = fish.status;
+      document.getElementById('catch-bio').textContent = fish.bio;
+      document.getElementById('catch-fact').textContent = fish.fact;
+
+      const sellValEl = document.getElementById('catch-sell-value');
+      if (sellValEl) sellValEl.textContent = `R$ ${salePrice}`;
+      const stallBtn = document.getElementById('btn-catch-to-stall');
+      if (stallBtn) {
+        const hasSpace = saveData.stall.length < STALL_MAX_SLOTS;
+        stallBtn.disabled = !hasSpace;
+        stallBtn.classList.toggle('opacity-50', !hasSpace);
+      }
+
+      // Render high-detail fish illustration inside modal canvas
+      const fCanvas = document.getElementById('catchFishCanvas');
+      const fCtx = fCanvas.getContext('2d');
+      fCtx.clearRect(0, 0, fCanvas.width, fCanvas.height);
+      drawFishIllustration(fCtx, fish, fCanvas.width * 0.52, fCanvas.height * 0.52, 1.45, false, 0.4, false);
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function sendLastCatchToStall() {
+      if (performance.now() - catchModalOpenedAt < 450) return;
+      if (!lastCaughtItem) return;
+      const moved = moveInventoryFishToStall(lastCaughtItem.uid);
+      if (moved) {
+        const modal = document.getElementById('catch-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        showToast('🏪 Peixe colocado à venda na barraquinha!');
+      } else {
+        showToast('⚠️ A barraquinha está cheia (6/6)! Aguarde clientes comprarem.');
+      }
+    }
+
+    function closeCatchModal(forceByX = false) {
+      // Prevent accidental closing right after frantic reeling clicks (450ms safety guard)
+      if (!forceByX) return;
+      if (performance.now() - catchModalOpenedAt < 450) return;
+
+      const modal = document.getElementById('catch-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openEncyclopediaFromCatch() {
+      if (performance.now() - catchModalOpenedAt < 450) return;
+      const modal = document.getElementById('catch-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      openEncyclopedia(lastCaughtFishId);
+    }
+
+    /* ==========================================================================
+       12B. FISH MARKET STALL (PASSIVE TIME-BASED CUSTOMER BUYING SYSTEM)
+       ========================================================================== */
+    function moveInventoryFishToStall(uid) {
+      if (saveData.stall.length >= STALL_MAX_SLOTS) return false;
+      const idx = saveData.inventory.findIndex(item => item.uid === uid);
+      if (idx === -1) return false;
+      const [item] = saveData.inventory.splice(idx, 1);
+      const now = Date.now();
+      // Customers evaluate each displayed fish every 4 to 9 seconds
+      item.listedAt = now;
+      item.nextCheckAt = now + 4000 + Math.random() * 4500;
+      saveData.stall.push(item);
+      persistSave();
+      updateAllStatsUI();
+      if (!document.getElementById('market-modal').classList.contains('hidden')) {
+        renderMarketModal();
+      }
+      return true;
+    }
+
+    function removeStallFishToInventory(uid) {
+      const idx = saveData.stall.findIndex(item => item.uid === uid);
+      if (idx === -1) return;
+      const [item] = saveData.stall.splice(idx, 1);
+      delete item.listedAt;
+      delete item.nextCheckAt;
+      saveData.inventory.unshift(item);
+      persistSave();
+      updateAllStatsUI();
+      renderMarketModal();
+    }
+
+    function fillStallFromInventory() {
+      let added = 0;
+      while (saveData.stall.length < STALL_MAX_SLOTS && saveData.inventory.length > 0) {
+        const firstUid = saveData.inventory[0].uid;
+        if (moveInventoryFishToStall(firstUid)) added++;
+        else break;
+      }
+      if (added > 0) {
+        showToast(`🏪 ${added} peixe(s) colocado(s) na vitrine!`);
+      }
+    }
+
+    function processMarketCustomersTick() {
+      if (saveData.stall.length === 0) return;
+      const now = Date.now();
+      let soldSomething = false;
+      let totalEarned = 0;
+      let lastSoldName = '';
+
+      for (let i = saveData.stall.length - 1; i >= 0; i--) {
+        const item = saveData.stall[i];
+        if (now >= (item.nextCheckAt || 0)) {
+          const fish = FISH_DATABASE.find(f => f.id === item.fishId);
+          // Customers have a 62% chance to pick the fish when stopping by, or schedule next customer visit
+          const buyChance = 0.62;
+          if (Math.random() < buyChance) {
+            saveData.stall.splice(i, 1);
+            saveData.money += item.price;
+            totalEarned += item.price;
+            lastSoldName = fish ? fish.name : 'Peixe';
+            soldSomething = true;
+          } else {
+            // Customer looked and passed; another customer will check in 3.5 - 7.5s
+            item.nextCheckAt = now + 3500 + Math.random() * 4000;
+            const statusEl = document.getElementById('market-customer-status');
+            if (statusEl && fish) {
+              statusEl.textContent = `👀 Um cliente olhou o(a) ${fish.name}, mas seguiu passeando...`;
+            }
+          }
+        }
+      }
+
+      if (soldSomething) {
+        persistSave();
+        updateAllStatsUI();
+        sfx.catchSuccess();
+        showToast(`💰 Cliente comprou ${lastSoldName} por +R$ ${totalEarned}!`);
+        const statusEl = document.getElementById('market-customer-status');
+        if (statusEl) {
+          statusEl.textContent = `🎉 Venda realizada! Um cliente levou ${lastSoldName} por R$ ${totalEarned}!`;
+        }
+        if (!document.getElementById('market-modal').classList.contains('hidden')) {
+          renderMarketModal();
+        }
+      }
+    }
+
+    function openMarketModal() {
+      const modal = document.getElementById('market-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      renderMarketModal();
+    }
+
+    function closeMarketModal() {
+      const modal = document.getElementById('market-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderMarketModal() {
+      document.getElementById('market-money-display').textContent = `R$ ${saveData.money}`;
+      document.getElementById('market-stall-slots-label').textContent = `${saveData.stall.length} / ${STALL_MAX_SLOTS}`;
+      document.getElementById('market-inv-count').textContent = saveData.inventory.length;
+
+      // Render 6 Stall Slots
+      const stallGrid = document.getElementById('market-stall-grid');
+      stallGrid.innerHTML = '';
+      for (let i = 0; i < STALL_MAX_SLOTS; i++) {
+        const item = saveData.stall[i];
+        const card = document.createElement('div');
+        if (item) {
+          const fish = FISH_DATABASE.find(f => f.id === item.fishId);
+          card.className = 'bg-emerald-950/40 border border-emerald-500/40 rounded-2xl p-3 flex flex-col justify-between gap-2';
+          card.innerHTML = `
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold animate-pulse">À Venda</span>
+              <span class="font-extrabold text-amber-300">R$ ${item.price}</span>
+            </div>
+            <div class="w-full h-14 flex items-center justify-center">
+              <canvas width="130" height="56" class="stall-canvas w-full h-full object-contain"></canvas>
+            </div>
+            <div>
+              <div class="text-xs font-bold text-white truncate">${fish ? fish.name : 'Peixe'}</div>
+              <div class="text-[10px] text-slate-400">${item.weight} kg • ${item.length} cm</div>
+            </div>
+            <button onclick="removeStallFishToInventory('${item.uid}')" class="btn-tactile w-full py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold border border-slate-700">
+              Recolher
+            </button>
+          `;
+          if (fish) {
+            const c = card.querySelector('.stall-canvas');
+            drawFishIllustration(c.getContext('2d'), fish, 65, 28, 0.58, false, 0.2, false);
+          }
+        } else {
+          card.className = 'bg-slate-950/60 border border-dashed border-slate-700 rounded-2xl p-3 flex flex-col items-center justify-center text-center min-h-[155px] text-slate-500';
+          card.innerHTML = `
+            <span class="text-xl mb-1">🧊</span>
+            <span class="text-xs font-semibold">Espaço Livre</span>
+            <span class="text-[10px]">Escolha um peixe abaixo</span>
+          `;
+        }
+        stallGrid.appendChild(card);
+      }
+
+      // Render Inventory List
+      const invGrid = document.getElementById('market-inventory-grid');
+      invGrid.innerHTML = '';
+      if (saveData.inventory.length === 0) {
+        invGrid.innerHTML = `<div class="col-span-full text-center py-8 text-slate-400 text-xs bg-slate-950/40 rounded-2xl border border-slate-800">Seu balde está vazio! Pesque mais peixes para colocar na barraquinha.</div>`;
+        return;
+      }
+
+      saveData.inventory.forEach(item => {
+        const fish = FISH_DATABASE.find(f => f.id === item.fishId);
+        if (!fish) return;
+        const diffInfo = getDifficultyLabel(fish.difficulty);
+        const row = document.createElement('div');
+        row.className = 'bg-slate-800/60 border border-slate-700/80 rounded-2xl p-2.5 flex items-center justify-between gap-2';
+        row.innerHTML = `
+          <div class="min-w-0">
+            <div class="text-[10px] font-bold ${diffInfo.color}">${diffInfo.stars}</div>
+            <div class="text-xs font-bold text-white truncate">${fish.name}</div>
+            <div class="text-[10px] text-slate-400">${item.weight} kg • <span class="text-emerald-300 font-bold">R$ ${item.price}</span></div>
+          </div>
+          <button onclick="moveInventoryFishToStall('${item.uid}')" class="btn-tactile shrink-0 px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-[11px]">
+            Expor 🏪
+          </button>
+        `;
+        invGrid.appendChild(row);
+      });
+    }
+
+    /* ==========================================================================
+       12C. EQUIPMENT & BOAT SHOP MODAL
+       ========================================================================== */
+    function openShopModal() {
+      const modal = document.getElementById('shop-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      renderShopModal();
+    }
+
+    function closeShopModal() {
+      const modal = document.getElementById('shop-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function buyUpgrade(key) {
+      const shopGroup = SHOP_ITEMS.find(g => g.key === key);
+      if (!shopGroup) return;
+      const currentLvl = saveData.upgrades[key];
+      if (currentLvl >= shopGroup.maxLevel) return;
+
+      const nextSpec = shopGroup.levels.find(l => l.level === currentLvl + 1);
+      if (!nextSpec) return;
+
+      if (saveData.money < nextSpec.cost) {
+        showToast(`💰 Dinheiro insuficiente! Venda mais peixes na barraquinha (Faltam R$ ${nextSpec.cost - saveData.money}).`);
+        return;
+      }
+
+      saveData.money -= nextSpec.cost;
+      saveData.upgrades[key] = nextSpec.level;
+      persistSave();
+      sfx.catchSuccess();
+      updateAllStatsUI();
+      renderRegionButtons();
+      renderShopModal();
+
+      if (key === 'boat') {
+        showToast(`🚤 Parabéns! Você adquiriu: ${nextSpec.name}! Novas águas desbloqueadas!`);
+      } else {
+        showToast(`⬆️ Equipamento melhorado: ${nextSpec.name}!`);
+      }
+    }
+
+    function renderShopModal() {
+      document.getElementById('shop-money-display').textContent = `R$ ${saveData.money}`;
+      const container = document.getElementById('shop-content');
+      container.innerHTML = '';
+
+      SHOP_ITEMS.forEach(group => {
+        const curLvl = saveData.upgrades[group.key];
+        const curSpec = group.levels.find(l => l.level === curLvl) || group.levels[0];
+        const nextSpec = group.levels.find(l => l.level === curLvl + 1);
+        const isMax = !nextSpec;
+        const canAfford = nextSpec && saveData.money >= nextSpec.cost;
+
+        const card = document.createElement('div');
+        card.className = `rounded-3xl p-4 sm:p-5 border ${
+          group.key === 'boat'
+            ? 'bg-gradient-to-r from-sky-950/70 to-indigo-950/70 border-sky-500/40'
+            : 'bg-slate-950/70 border-slate-800'
+        } flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4`;
+
+        card.innerHTML = `
+          <div class="space-y-1.5 flex-1">
+            <div class="flex items-center gap-2">
+              <span class="text-2xl">${group.icon}</span>
+              <h3 class="text-base sm:text-lg font-bold text-white">${group.title}</h3>
+              <span class="px-2.5 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-[11px] font-bold text-cyan-300">
+                Nível ${curLvl}/${group.maxLevel}
+              </span>
+            </div>
+            <div class="text-xs sm:text-sm font-bold text-emerald-300">Atual: ${curSpec.name}</div>
+            <p class="text-xs text-slate-300">${isMax ? curSpec.desc : `Próximo: ${nextSpec.name} — ${nextSpec.desc}`}</p>
+          </div>
+
+          <div class="w-full sm:w-auto shrink-0">
+            ${
+              isMax
+                ? `<div class="px-5 py-3 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-extrabold text-xs sm:text-sm text-center">✅ Nível Máximo</div>`
+                : `<button onclick="buyUpgrade('${group.key}')" class="btn-tactile w-full sm:w-auto px-5 py-3 rounded-2xl font-extrabold text-xs sm:text-sm shadow-lg ${
+                    canAfford
+                      ? 'bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 shadow-amber-500/20'
+                      : 'bg-slate-800 text-slate-400 border border-slate-700'
+                  }">
+                    Comprar • R$ ${nextSpec.cost}
+                  </button>`
+            }
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    /* ==========================================================================
+       13. ENCYCLOPEDIA & BIOPEDIA MODAL LOGIC (200 SPECIES)
+       ========================================================================== */
+    let currentEncyFilter = 'all';
+    let currentEncySearch = '';
+    let selectedEncyFishId = null;
+
+    function openEncyclopedia(focusFishId = null) {
+      const modal = document.getElementById('encyclopedia-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      currentEncySearch = '';
+      const searchInput = document.getElementById('ency-search-input');
+      if (searchInput) searchInput.value = '';
+      document.getElementById('ency-clear-search').classList.add('hidden');
+
+      selectedEncyFishId = focusFishId || null;
+      filterEncyclopedia('all');
+
+      if (selectedEncyFishId) {
+        renderEncyclopediaDetail(selectedEncyFishId);
+      } else {
+        closeEncyclopediaDetail();
+      }
+    }
+
+    function closeEncyclopedia() {
+      const modal = document.getElementById('encyclopedia-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function closeEncyclopediaDetail() {
+      selectedEncyFishId = null;
+      const detailPanel = document.getElementById('ency-detail-panel');
+      detailPanel.classList.add('hidden');
+      detailPanel.classList.remove('flex');
+      renderEncyclopediaGrid();
+    }
+
+    function handleEncyclopediaSearch(val) {
+      currentEncySearch = (val || '').trim().toLowerCase();
+      document.getElementById('ency-clear-search').classList.toggle('hidden', currentEncySearch.length === 0);
+      renderEncyclopediaGrid();
+    }
+
+    function clearEncyclopediaSearch() {
+      currentEncySearch = '';
+      const input = document.getElementById('ency-search-input');
+      if (input) {
+        input.value = '';
+        input.focus();
+      }
+      document.getElementById('ency-clear-search').classList.add('hidden');
+      renderEncyclopediaGrid();
+    }
+
+    function filterEncyclopedia(filterType) {
+      currentEncyFilter = filterType;
+      document.querySelectorAll('.ency-filter-btn').forEach(btn => {
+        if (btn.dataset.filter === filterType) {
+          btn.className = 'ency-filter-btn px-3 py-1.5 rounded-xl font-bold bg-cyan-500 text-slate-950 shrink-0';
+        } else {
+          btn.className = 'ency-filter-btn px-3 py-1.5 rounded-xl font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 shrink-0';
+        }
+      });
+      renderEncyclopediaGrid();
+    }
+
+    function renderEncyclopediaGrid() {
+      const grid = document.getElementById('ency-grid');
+      grid.innerHTML = '';
+
+      const filtered = FISH_DATABASE.filter(fish => {
+        if (currentEncyFilter === 'rio' && fish.env !== 'rio') return false;
+        if (currentEncyFilter === 'mar' && fish.env !== 'mar') return false;
+        if (currentEncyFilter === 'caught' && !saveData.discovered[fish.id]) return false;
+        if (currentEncyFilter === 'legendary' && fish.difficulty !== 4) return false;
+
+        if (currentEncySearch) {
+          const reg = REGIONS.find(r => r.id === fish.region);
+          const regName = reg ? reg.name.toLowerCase() : '';
+          const envName = fish.env === 'rio' ? 'rio agua doce' : 'mar oceano';
+          const haystack = `${fish.name} ${fish.scientific} ${regName} ${envName}`.toLowerCase();
+          if (!haystack.includes(currentEncySearch)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full flex flex-col items-center justify-center py-12 text-center text-slate-400">
+            <span class="text-3xl mb-2">🔍</span>
+            <p class="text-sm font-bold text-slate-300">Nenhum peixe encontrado para esta busca.</p>
+            <p class="text-xs mt-1">Tente limpar o filtro ou procurar por outro nome.</p>
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach(fish => {
+        const isUnlocked = Boolean(saveData.discovered[fish.id]);
+        const isSelected = fish.id === selectedEncyFishId;
+        const reg = REGIONS.find(r => r.id === fish.region);
+        const diffInfo = getDifficultyLabel(fish.difficulty);
+
+        const card = document.createElement('button');
+        card.className = `btn-tactile text-left p-3 rounded-2xl border transition-all flex flex-col justify-between gap-2 ${
+          isSelected
+            ? 'bg-cyan-950/60 border-cyan-400 ring-2 ring-cyan-400/30'
+            : isUnlocked
+              ? 'bg-slate-800/70 border-slate-700/80 hover:border-slate-500'
+              : 'bg-slate-950/70 border-slate-800/80 opacity-80 hover:opacity-100'
+        }`;
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between w-full text-[10px]">
+            <span class="font-bold ${diffInfo.color}">${diffInfo.stars}</span>
+            <span class="text-slate-400">${reg.flag} ${fish.env === 'rio' ? 'Rio' : 'Mar'}</span>
+          </div>
+          <div class="w-full h-16 flex items-center justify-center">
+            <canvas width="140" height="64" class="mini-fish-canvas w-full h-full object-contain"></canvas>
+          </div>
+          <div>
+            <div class="text-xs font-bold ${isUnlocked ? 'text-white' : 'text-slate-500'} truncate">
+              ${isUnlocked ? fish.name : '??? Espécie Oculta'}
+            </div>
+            <div class="text-[10px] text-slate-400 truncate">
+              ${isUnlocked ? `${saveData.discovered[fish.id].maxWeight} kg máx.` : reg.name}
+            </div>
+          </div>
+        `;
+
+        card.onclick = () => {
+          selectedEncyFishId = fish.id;
+          renderEncyclopediaGrid();
+          renderEncyclopediaDetail(fish.id);
+        };
+
+        grid.appendChild(card);
+
+        const miniCanvas = card.querySelector('.mini-fish-canvas');
+        drawFishIllustration(miniCanvas.getContext('2d'), fish, 72, 32, 0.62, false, 0.2, !isUnlocked);
+      });
+    }
+
+    function renderEncyclopediaDetail(fishId) {
+      const detailContainer = document.getElementById('ency-detail-panel');
+      detailContainer.classList.remove('hidden');
+      detailContainer.classList.add('flex');
+
+      const panel = document.getElementById('ency-detail-content');
+      const fish = FISH_DATABASE.find(f => f.id === fishId) || FISH_DATABASE[0];
+      const record = saveData.discovered[fish.id];
+      const reg = REGIONS.find(r => r.id === fish.region);
+      const diffInfo = getDifficultyLabel(fish.difficulty);
+
+      const closeDetailHeaderHtml = `
+        <div class="flex items-center justify-between pb-2.5 mb-3 border-b border-slate-800">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Ficha Biológica</span>
+          <button onclick="closeEncyclopediaDetail()" title="Fechar ficha e voltar à busca" aria-label="Fechar ficha do peixe" class="btn-tactile w-8 h-8 rounded-xl bg-slate-800 hover:bg-rose-500 text-slate-200 hover:text-white border border-slate-700 flex items-center justify-center text-xs font-black">
+            ✕
+          </button>
+        </div>
+      `;
+
+      if (!record) {
+        panel.innerHTML = `
+          ${closeDetailHeaderHtml}
+          <div class="space-y-4">
+            <div class="w-full h-36 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center">
+              <canvas id="detail-fish-canvas" width="280" height="130" class="w-full h-full object-contain"></canvas>
+            </div>
+            <div class="text-center space-y-1">
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-slate-800 text-xs font-bold ${diffInfo.color}">${diffInfo.stars} ${diffInfo.text}</span>
+              <h3 class="text-xl font-bold text-slate-300">Espécie Não Descoberta</h3>
+              <p class="text-xs text-slate-400">Pesque esta espécie para desbloquear sua biografia real!</p>
+            </div>
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-2 text-xs">
+              <div class="flex justify-between">
+                <span class="text-slate-400">Região do Mundo:</span>
+                <span class="font-bold text-white">${reg.flag} ${reg.name}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Ambiente:</span>
+                <span class="font-bold text-cyan-300">${fish.env === 'rio' ? '🏞️ Rio (Água Doce)' : '🌊 Mar (Água Salgada)'}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Dificuldade:</span>
+                <span class="font-bold ${diffInfo.color}">${diffInfo.text}</span>
+              </div>
+            </div>
+            <button onclick="travelToFishHabitat('${fish.region}', '${fish.env}')" class="btn-tactile w-full py-3 px-4 rounded-2xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs sm:text-sm">
+              Viajar para ${reg.name} (${fish.env === 'rio' ? 'Rio' : 'Mar'}) 🧭
+            </button>
+          </div>
+        `;
+        const c = document.getElementById('detail-fish-canvas');
+        drawFishIllustration(c.getContext('2d'), fish, 145, 65, 1.15, false, 0, true);
+        return;
+      }
+
+      panel.innerHTML = `
+        ${closeDetailHeaderHtml}
+        <div class="space-y-3.5">
+          <div class="w-full h-36 rounded-2xl bg-gradient-to-b from-sky-950/60 to-slate-900 border border-cyan-500/20 flex items-center justify-center">
+            <canvas id="detail-fish-canvas" width="280" height="130" class="w-full h-full object-contain"></canvas>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold ${diffInfo.color}">${diffInfo.stars} ${diffInfo.text}</span>
+              <span class="text-xs text-slate-400">${reg.flag} ${reg.name} • ${fish.env === 'rio' ? 'Rio' : 'Mar'}</span>
+            </div>
+            <h3 class="text-xl font-bold text-white mt-0.5">${fish.name}</h3>
+            <p class="text-xs italic text-cyan-300/80">${fish.scientific}</p>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-slate-900 border border-slate-800 p-2 rounded-xl">
+              <div class="text-[10px] text-slate-400">Capturas</div>
+              <div class="text-xs font-extrabold text-white">${record.count}x</div>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 p-2 rounded-xl">
+              <div class="text-[10px] text-slate-400">Recorde Peso</div>
+              <div class="text-xs font-extrabold text-emerald-300">${record.maxWeight} kg</div>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 p-2 rounded-xl">
+              <div class="text-[10px] text-slate-400">Recorde Tam.</div>
+              <div class="text-xs font-extrabold text-cyan-300">${record.maxLength} cm</div>
+            </div>
+          </div>
+
+          <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-2">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-cyan-400">🔬 Biologia na Natureza</div>
+            <p class="text-xs text-slate-200 leading-relaxed">${fish.bio}</p>
+            <div class="pt-2 border-t border-slate-800 text-xs text-amber-200/90 leading-relaxed">
+              <strong class="text-amber-300">Curiosidade:</strong> ${fish.fact}
+            </div>
+            <div class="pt-1 text-[11px] text-slate-400">
+              Status IUCN: <span class="font-semibold text-slate-200">${fish.status}</span>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const c = document.getElementById('detail-fish-canvas');
+      drawFishIllustration(c.getContext('2d'), fish, 145, 65, 1.2, false, 0.3, false);
+    }
+
+    function travelToFishHabitat(regionId, env) {
+      closeEncyclopedia();
+      setRegion(regionId);
+      setEnvironment(env);
+      showToast('🧭 Você viajou para uma nova área de pesca!');
+    }
+
+    /* ==========================================================================
+       14. INPUT EVENT LISTENERS (MOUSE, TOUCH, KEYBOARD)
+       ========================================================================== */
+    const mainActionBtn = document.getElementById('btn-main-action');
+
+    // Mouse & Touch on Canvas Wrapper
+    wrapper.addEventListener('mousedown', (e) => {
+      if (e.button === 0) handlePressDown();
+    });
+    window.addEventListener('mouseup', () => handlePressUp());
+
+    wrapper.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      handlePressDown();
+    }, { passive: false });
+    window.addEventListener('touchend', () => handlePressUp());
+
+    // Mouse & Touch on Bottom Primary Action Button
+    mainActionBtn.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      handlePressDown();
+    });
+    mainActionBtn.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      handlePressDown();
+    }, { passive: false });
+
+    // Keyboard Support (Spacebar / ArrowUp / Enter)
+    window.addEventListener('keydown', (e) => {
+      const catchOpen = document.getElementById('catch-modal').classList.contains('flex');
+      const encyOpen = document.getElementById('encyclopedia-modal').classList.contains('flex');
+      const marketOpen = document.getElementById('market-modal').classList.contains('flex');
+      const shopOpen = document.getElementById('shop-modal').classList.contains('flex');
+
+      // Block Space/Enter from accidentally dismissing the catch celebration modal
+      if (catchOpen) {
+        if (e.code === 'Space' || e.code === 'Enter') {
+          e.preventDefault();
+        }
+        return;
+      }
+
+      if (marketOpen) {
+        if (e.code === 'Escape') closeMarketModal();
+        return;
+      }
+
+      if (shopOpen) {
+        if (e.code === 'Escape') closeShopModal();
+        return;
+      }
+
+      if (encyOpen) {
+        if (e.code === 'Escape') {
+          if (selectedEncyFishId) {
+            closeEncyclopediaDetail();
+          } else {
+            closeEncyclopedia();
+          }
+        }
+        return;
+      }
+
+      if (e.code === 'Space' || e.code === 'ArrowUp') {
+        if (!e.repeat) {
+          e.preventDefault();
+          handlePressDown();
+        }
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'Space' || e.code === 'ArrowUp') {
+        e.preventDefault();
+        handlePressUp();
+      }
+    });
+
+    // Sound Toggle Button
+    document.getElementById('btn-sound').addEventListener('click', () => {
+      sfx.muted = !sfx.muted;
+      document.getElementById('icon-sound-on').classList.toggle('hidden', sfx.muted);
+      document.getElementById('icon-sound-off').classList.toggle('hidden', !sfx.muted);
+    });
+
+    // Encyclopedia Header Button
+    document.getElementById('btn-encyclopedia').addEventListener('click', () => openEncyclopedia());
+
+    /* ==========================================================================
+       15. BOOTSTRAP GAME ON WINDOW LOAD
+       ========================================================================== */
+    window.onload = function () {
+      resizeCanvas();
+      renderRegionButtons();
+      updateLocationHUD();
+      updateAllStatsUI();
+      spawnAmbientSchool();
+      updateActionUI();
+      setInterval(processMarketCustomersTick, 1000);
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+</body>
+</html>
