@@ -1,6 +1,6 @@
 --Crie Function para total de item.
 DELIMITER $$
-CREATE FUNCTION calcular_total_itemmm
+CREATE FUNCTION calcular_total_item
 (p_preco DECIMAL(10,2), p_quantidade INT)
 RETURNS DECIMAL(10,2)
 DETERMINISTIC
@@ -12,7 +12,7 @@ DELIMITER ;
 
 --Crie Function para fidelidade.
 DELIMITER $$
-CREATE FUNCTION classificar_fidelidadeee
+CREATE FUNCTION classificar_fidelidade
 (p_pontos INT) 
 RETURNS varchar(20)
 DETERMINISTIC
@@ -32,7 +32,7 @@ DELIMITER;
 
 DELIMITER $$
 
-CREATE FUNCTION calcular_descontooo
+CREATE FUNCTION calcular_desconto
 (
     p_valor DECIMAL(10,2),
     p_pontos INT
@@ -56,7 +56,7 @@ DELIMITER ;
 --Crie Function para situação do estoque.
 DELIMITER $$
 
-CREATE FUNCTION situacao_estoqueee(p_id_estoque INT)
+CREATE FUNCTION situacao_estoque(p_id_estoque INT)
 RETURNS VARCHAR(20)
 DETERMINISTIC
 BEGIN
@@ -114,13 +114,36 @@ END $$
 DELIMITER ;
 --Crie log de exclusão e Trigger AFTER DELETE.
 
---Mostre uma operação bloqueada.
+CREATE TABLE LOG_EXCLUSAO_PRODUTO
+(
+    ID_LOG INT AUTO_INCREMENT,
+    ID_PRODUTO INT,
+    NOME_PRODUTO VARCHAR(120),
+    EXCLUIDO_EM DATETIME DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT PK_LOG_EXCLUSAO_PRODUTO PRIMARY KEY (ID_LOG)
+);
 
+
+--Mostre uma operação bloqueada.
+UPDATE ESTOQUE
+SET QUANTIDADE = -1
+WHERE ID_PRODUTO = 1;
 --Mostre histórico gerado automaticamente.
+UPDATE PRODUTO
+SET PRECO = 10.60
+WHERE ID_PRODUTO = 1;
+
+SELECT * FROM AUDITORIA_PRECOS
+ORDER BY ID_AUDITORIA DESC;
 
 --Use SHOW TRIGGERS e SHOW CREATE TRIGGER.
 SHOW TRIGGERS;
 SHOW CREATE TRIGGER NOME_TRIGGER;
---Explique três situações em que Constraint seria melhor que Trigger.
 
---Explique quando usar Function, Procedure, View e Trigger.
+-- Explique: Function x Procedure x View x Trigger
+
+
+-- Cite 3 regras em que CHECK/UNIQUE/FK seriam melhores que Trigger
+
+
+-- DESAFIO: crie uma automação própria e justifique a escolha do recurso.
