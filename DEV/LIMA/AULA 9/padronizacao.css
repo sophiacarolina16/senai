@@ -1,8 +1,10 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: 'Poppins', Arial, sans-serif;
 }
 
 html {
@@ -10,22 +12,27 @@ html {
 }
 
 body {
-    background-color: #575757;
-    color: #D9D9D9;
+    background-color: #2b2523; /* Tom café escuro mais aconchegante */
+    color: #F5EFEA;
 }
 
 /* Cabeçalho */
 .cabecalho {
     background-color: #A27878;
-    padding: 15px 30px;
+    padding: 15px 40px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    position: sticky;
+    top: 0;
+    z-index: 100;
 }
 
 .logo {
-    color: #6E4545;
+    color: #3d2222;
+    font-size: 24px;
+    font-weight: 700;
 }
 
 .menu {
@@ -33,17 +40,15 @@ body {
     gap: 12px;
 }
 
-/* Botão feito 100% no CSS usando a tag <a> */
 .botao {
     display: inline-block;
     text-decoration: none;
     background-color: #6E4545;
-    color: #D9D9D9;
-    padding: 10px 20px;
-    border-radius: 25px; /* Cantos bem arredondados (estilo pílula) */
+    color: #F5EFEA;
+    padding: 9px 20px;
+    border-radius: 25px;
     font-size: 14px;
-    font-weight: bold;
-    letter-spacing: 0.5px;
+    font-weight: 600;
     box-shadow: 0 3px 6px rgba(0, 0, 0, 0.25);
     transition: all 0.3s ease;
 }
@@ -51,28 +56,32 @@ body {
 .botao:hover {
     background-color: #4a2c2c;
     color: #ffffff;
-    transform: translateY(-2px); /* Dá uma leve levantada ao passar o mouse */
-    box-shadow: 0 5px 10px rgba(0, 0, 0, 0.35);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 12px rgba(0, 0, 0, 0.4);
 }
 
 .botao:active {
-    transform: translateY(0); /* Efeito de clique afundando */
+    transform: translateY(0);
 }
 
-/* Títulos em placa */
+/* Títulos das seções */
 h3 {
-    background-color: #a87979; 
-    color: #6E4545;            
-    padding: 15px 30px;        
-    display: inline-block;           
-    border-radius: 4px;
-    margin-bottom: 20px;
+    background-color: #A27878;
+    color: #3d2222;
+    padding: 12px 28px;
+    display: inline-block;
+    border-radius: 6px;
+    margin-bottom: 25px;
+    font-size: 20px;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
 }
 
 h4 {
     text-align: center;
-    color: #D9D9D9;
-    margin: 25px 0 10px 0;
+    color: #d6b2b2;
+    margin: 35px 0 15px 0;
+    font-size: 18px;
+    letter-spacing: 0.5px;
 }
 
 .centro {
@@ -83,43 +92,56 @@ h4 {
     text-align: right;
 }
 
-/* Estrutura padrão das seções */
 .secao {
     max-width: 1000px;
-    margin: 40px auto;
+    margin: 60px auto;
     padding: 0 20px;
 }
 
-/* Banner Principal */
+/* Banner */
 .banner-section {
-    padding: 25px 20px;
+    padding: 30px 20px 10px 20px;
 }
 
 .banner-img {
-    width: 95%;
+    width: 100%;
     max-width: 1000px;
+    height: 400px;
+    object-fit: cover;
     display: block;
-    margin: 0 auto 25px auto;
-    border-radius: 6px;
+    margin: 0 auto;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
 }
 
 .caixa-titulo-externa {
-    background-color: #555555;
-    padding: 20px;
+    background-color: #2b2523;
+    padding: 10px;
+    border-radius: 10px;
     width: fit-content;
-    margin: 0 auto;
+    margin: -45px auto 0 auto; /* Sobrepõe levemente a borda da imagem */
+    position: relative;
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.35);
 }
 
 .caixa-titulo-interna {
-    background-color: #a87979;
-    padding: 15px 40px;
+    background-color: #A27878;
+    padding: 15px 45px;
+    border-radius: 6px;
     text-align: center;
 }
 
 .caixa-titulo-interna h1 {
-    color: #D9D9D9;
+    color: #3d2222;
     font-style: italic;
+    font-size: 32px;
     margin: 0;
+}
+
+.caixa-titulo-interna p {
+    color: #F5EFEA;
+    font-size: 14px;
+    margin-top: 4px;
 }
 
 /* Nossa História */
@@ -127,42 +149,60 @@ h4 {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 30px;
-    max-width: 800px;
-    margin: 0 auto;
+    gap: 35px;
+    background-color: #362f2d;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.25);
 }
 
 .historia-box img {
-    width: 300px;
-    border-radius: 8px;
+    width: 320px;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
 }
 
 .historia-box p {
-    line-height: 1.6;
+    line-height: 1.7;
     text-align: justify;
+    font-size: 15px;
 }
 
 /* Cardápio */
 .cardapio-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr); 
-    gap: 20px;                             
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
     max-width: 1000px;
-    margin: 20px auto;
-    padding: 0 10px;
+    margin: 15px auto;
 }
 
-.cardapio-grid img {
-    width: 100%;
-    height: 200px;                         
-    object-fit: cover;                     
-    border-radius: 10px;                   
-    box-shadow: 0 4px 8px rgba(0,0,0,0.3); 
+.item-cardapio {
+    background-color: #362f2d;
+    border-radius: 10px;
+    overflow: hidden;
+    text-align: center;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
     transition: transform 0.3s ease;
 }
 
-.cardapio-grid img:hover {
-    transform: scale(1.05);                
+.item-cardapio:hover {
+    transform: translateY(-5px);
+}
+
+.item-cardapio img {
+    width: 100%;
+    height: 185px;
+    object-fit: cover;
+    display: block;
+}
+
+.item-cardapio span {
+    display: block;
+    padding: 12px 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #F5EFEA;
 }
 
 /* Galeria Ambiente */
@@ -170,9 +210,9 @@ h4 {
     display: grid;
     grid-template-columns: 1.4fr 1fr 1fr;
     grid-template-rows: repeat(2, 200px);
-    gap: 12px;
-    max-width: 950px;
-    margin: 20px auto;
+    gap: 14px;
+    max-width: 1000px;
+    margin: 15px auto;
 }
 
 .galeria-grid img {
@@ -180,21 +220,37 @@ h4 {
     height: 100%;
     object-fit: cover;
     display: block;
-    border-radius: 6px;
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    transition: transform 0.3s ease;
+}
+
+.galeria-grid img:hover {
+    transform: scale(1.02);
 }
 
 .foto-principal {
     grid-row: span 2;
 }
 
-/* Benefícios */
+/* Etiquetas de benefícios */
 .beneficios {
     margin-top: 25px;
-    font-size: 15px;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
 }
 
 .beneficios span {
-    margin: 0 15px;
+    background-color: #362f2d;
+    border: 1px solid #A27878;
+    color: #F5EFEA;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
 }
 
 /* Contato */
@@ -203,17 +259,37 @@ h4 {
     align-items: center;
     justify-content: space-between;
     gap: 30px;
+    background-color: #362f2d;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.25);
 }
 
 .contato-texto p {
-    margin-bottom: 12px;
-    line-height: 1.5;
+    margin-bottom: 14px;
+    line-height: 1.6;
+    font-size: 15px;
+}
+
+.contato-texto strong {
+    color: #d6b2b2;
 }
 
 .contato-mapa iframe {
     border: 0;
     border-radius: 8px;
     max-width: 100%;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+/* Rodapé */
+.rodape {
+    background-color: #211c1a;
+    text-align: center;
+    padding: 20px;
+    margin-top: 60px;
+    font-size: 13px;
+    color: #a89f9c;
 }
 
 /* Responsividade */
@@ -223,6 +299,24 @@ h4 {
     .contato-box {
         flex-direction: column;
         text-align: center;
+    }
+
+    .cabecalho {
+        gap: 15px;
+        padding: 15px 20px;
+    }
+
+    .menu {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .banner-img {
+        height: 260px;
+    }
+
+    .historia-box img {
+        width: 100%;
     }
 
     .cardapio-grid {
