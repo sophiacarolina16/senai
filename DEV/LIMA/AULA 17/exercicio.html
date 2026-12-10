@@ -3,219 +3,228 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JRA - ÍCONES</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <title>JRA - ÍCONES</title>
     <style>
         html {
             scroll-behavior: smooth;
-            scroll-padding-top: 85px; 
         }
         .card-img-fixed {
-            height: 260px;
+            height: 220px;
             object-fit: cover;
         }
     </style>
 </head>
 <body>
 
+    <nav class="navbar bg-dark" data-bs-theme="dark">
+        <section class="container">
+            <a class="navbar-brand" href="#">JRA PSI</a>
 
-    <nav class="navbar navbar-expand-lg navbar-dark bg-secondary sticky-top shadow-sm">
-        <div class="container">
-            <a href="#melhor" class="navbar-brand fw-bold fs-1">JRA PSI</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal" aria-controls="menuPrincipal" aria-expanded="false" aria-label="Abrir navegação">
                 <span class="navbar-toggler-icon"></span>
             </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <div class="navbar-nav ms-auto text-uppercase fw-semibold">
-                    <a href="#melhor" class="nav-link">O Melhor</a>
-                    <a href="#anos80" class="nav-link">Anos 80</a>
-                    <a href="#anos90" class="nav-link">Anos 90</a>
-                    <a href="#anos2000" class="nav-link">Anos 2000</a>
-                </div>
-            </div>
-        </div>
+
+            <section class="collapse navbar-collapse" id="menuPrincipal">
+                <section class="navbar-nav ms-auto">
+                    <a class="nav-link active" aria-current="page" href="#melhor">O Melhor</a>
+                    <a class="nav-link" href="#hipodromos">Hipódromos</a>
+                    <a class="nav-link" href="#anos80">Anos 80</a>
+                    <a class="nav-link" href="#anos90">Anos 90</a>
+                    <a class="nav-link" href="#anos2000">Anos 2000</a>
+                </section>
+            </section>
+        </section>
     </nav>
 
-
-    <section id="melhor" class="container-fluid p-5 bg-dark">
-        <div class="bg-dark text-white p-3 mb-4">
-            <h1 class="h4 mb-0 fw-bold text-center">O MELHOR DE TODOS OS TEMPOS</h1>
-        </div>
-
-        <div class="row row-cols-1 g-4 justify-content-center">
-            <div class="col col-lg-8">
-                <article class="card shadow">
-                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRlZiRRDtHPelCF1hrYmSNCdu2Z1ApPBW03ilDRHZAQjA&s=10" 
-                         class="card-img-top object-fit-cover" 
-                         style="height: 450px; object-position: center 20%;" 
-                         alt="Equinox">
-                    <div class="card-body d-flex flex-column">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <h5 class="card-title fw-bold mb-0">Equinox</h5>
-                        </div>
-                        <p class="card-text text-muted flex-grow-1">O Titã da Grama Mundial. Recordista e campeão absoluto nas pistas internacionais.</p>
-                        <strong>G1 VENCIDAS</strong>
-                        <p class="small">Tennō Shō (Outono) (2022)  Arima Kinen (2022)
-                        <br>Dubai Sheema Classic (2023 – disputada nos Emirados Árabes Unidos)
-                        <br>Takarazuka Kinen (2023)  Tennō Shō (Outono) (2023) Japan Cup (2023)</p>
-                        <a href="#" class="btn btn-primary w-100 mt-3 fw-semibold">Ver Perfil</a>
-                    </div>
-                </article>
-            </div>
-        </div>
+    <h1 id="melhor" class="text-center mt-4">O MELHOR DE TODOS OS TEMPOS</h1>
+    <section class="card rounded-start d-flex justify-content-center mx-auto" style="width: 22rem;">
+        <article class="card-body">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRlZiRRDtHPelCF1hrYmSNCdu2Z1ApPBW03ilDRHZAQjA&s=10" class="card-img-top mb-3" style="height: 250px; object-fit: cover; object-position: center 20%;" alt="Equinox">
+            <h5 class="card-title">Equinox</h5>
+            <p class="card-text">O Titã da Grama Mundial. Recordista e campeão absoluto nas pistas internacionais.</p>
+            <p class="small text-muted">
+                <strong>G1 Vencidas:</strong> Tennō Shō Outono (22/23), Arima Kinen (22), Dubai Sheema Classic (23), Takarazuka Kinen (23), Japan Cup (23).
+            </p>
+            <a href="#" class="btn btn-primary">Ver Perfil</a>
+        </article>
     </section>
 
-
-    <section id="anos80" class="container my-5">
-        <h2 class="fw-bold mb-4">ANOS 80</h2>
-
-        <div class="row row-cols-1 row-cols-md-3 g-4 mb-4">
-
-            <div class="col">
-                <article class="card h-100 shadow-sm">
-                    <img src="https://static.wikia.nocookie.net/umamusume/images/0/06/IRL_Symboli_Rudolph.jpg/revision/latest?cb=20240707175659" class="card-img-top card-img-fixed" alt="Symboli Rudolf">
-                    <div class="card-body d-flex flex-column">
-                        <h5 class="card-title fw-bold">Symboli Rudolf</h5>
-                        <p class="card-text text-muted">O Imperador </p>
-                        <strong>G1 VENCIDAS</strong>
-                        <p class="small flex-grow-1">Satsuki Shō (1984) Japanese Derby (1984) <br> Kikuka Shō (1984) Arima Kinen (1984, 1985) <br> Tennō Shō (Primavera) (1985)  Japan Cup (1985)</p>
-                        <a href="#" class="btn btn-primary mt-2">Ver Perfil</a>
-                    </div>
+    <section id="hipodromos" class="container py-4">
+        <h2 class="mb-4">Principais Hipódromos JRA</h2>
+        <article class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            <aside class="col">
+                <article class="card h-100">
+                    <article class="card-body">
+                        <h3 class="card-title h5">Hipódromo de Tóquio</h3>
+                        <p class="card-text">Localizado em Fuchu, possui uma das retas finais mais longas e exigentes do Japão, sendo o palco tradicional do Japanese Derby e da Japan Cup.</p>
+                    </article>
                 </article>
-            </div>
-
-
-            <div class="col">
-                <article class="card h-100 shadow-sm">
-                    <img src="https://upload.wikimedia.org/wikipedia/commons/c/cf/Mr_CB_1984_JC.jpg" class="card-img-top card-img-fixed" alt="Mr. C. B.">
-                    <div class="card-body d-flex flex-column">
-                        <h5 class="card-title fw-bold">Mr. C. B.</h5>
-                        <p class="card-text text-muted">Diretor da Grama </p>
-                        <strong>G1 VENCIDAS</strong>
-                        <p class="small flex-grow-1">Satsuki Shō (1983)Tokyo Yūshun / Japanese Derby (1983) <br> Kikuka Shō (1983)  Tennō Shō (Outono) (1984)</p>
-                        <a href="#" class="btn btn-primary mt-2">Ver Perfil</a>
-                    </div>
+            </aside>
+            <aside class="col">
+                <article class="card h-100">
+                    <article class="card-body">
+                        <h3 class="card-title h5">Hipódromo de Nakayama</h3>
+                        <p class="card-text">Famoso por suas curvas fechadas e uma subida íngreme nos metros finais, recebendo o Satsuki Sho e o Arima Kinen.</p>
+                    </article>
                 </article>
-            </div>
-
-
-            <div class="col">
-                <article class="card h-100 shadow-sm">
-                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT5U7-5uR5WraukMJ9Ui43e5AhiDUgxvDmEIU9J0DkIwtb4XEbjHFGfqqhI&s=10" class="card-img-top card-img-fixed" alt="Tamamo Cross">
-                    <div class="card-body d-flex flex-column">
-                        <h5 class="card-title fw-bold">Tamamo Cross</h5>
-                        <p class="card-text text-muted">Relâmpago Branco</p>
-                        <strong>G1 VENCIDAS</strong>
-                        <p class="small flex-grow-1">Tennō Shō (Primavera) (1988) <br> Takarazuka Kinen (1988)  Tennō Shō (Outono) (1988)</p>
-                        <a href="#" class="btn btn-primary mt-2">Ver Perfil</a>
-                    </div>
+            </aside>
+            <aside class="col">
+                <article class="card h-100">
+                    <article class="card-body">
+                        <h3 class="card-title h5">Hipódromo de Kyoto</h3>
+                        <p class="card-text">Conhecido pela famosa colina na curva oposta, sedia o Kikuka Sho e o Tenno Sho de Primavera.</p>
+                    </article>
                 </article>
-            </div>
-        </div>
+            </aside>
+            <aside class="col">
+                <article class="card h-100">
+                    <article class="card-body">
+                        <h3 class="card-title h5">Hipódromo de Hanshin</h3>
+                        <p class="card-text">Destaca-se pela pista externa ampla e pela subida final desafiadora, sendo a casa do Takarazuka Kinen</p>
+                    </article>
+                </article>
+            </aside>
+            <aside class="col">
+                <article class="card h-100">
+                    <article class="card-body">
+                        <h3 class="card-title h5">Hipódromo de Chukyo</h3>
+                        <p class="card-text">Com pista em sentido anti-horário e uma reta final inclinada, é um dos principais palcos das grandes disputas de velocidade e areia</p>
+                    </article>
+                </article>
+            </aside>
+            <aside class="col">
+                <article class="card h-100">
+                    <article class="card-body">
+                        <h3 class="card-title h5">Hipódromo de Sapporo</h3>
+                        <p class="card-text">O único hipódromo da JRA com grama 100% tipo ocidental e curvas muito abertas</p>
+                    </article>
+                </article>
+            </aside>
+        </article>
     </section>
 
-    <hr class="container">
-
-  
-    <section id="anos90" class="container my-5">
-        <h2 class="fw-bold mb-4">ANOS 90</h2>
-
-        <div class="row row-cols-1 row-cols-md-3 g-4 mb-4">
-            <div class="col">
-                <article class="card h-100 shadow-sm">
-                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTNboqwNLskCaUrcARi9fcENirqdq3zvNYZM5N919YrNXQ2694lmVmrI-8&s=10" class="card-img-top card-img-fixed" alt="Oguri Cap">
-                    <div class="card-body d-flex flex-column">
-                        <h5 class="card-title fw-bold">Oguri Cap</h5>
-                        <p class="card-text text-muted">O Monstro Cinzento</p>
-                        <strong>G1 VENCIDAS</strong>
-                        <p class="small flex-grow-1">Arima Kinen (1988, 1990) <br> Mile Championship (1989) Yasuda Kinen (1990)</p>
-                        <a href="#" class="btn btn-primary mt-2">Ver Perfil</a>
-                    </div>
+    <section id="anos80" class="container py-4">
+        <h2 class="mb-4">Anos 80</h2>
+        <article class="row row-cols-1 row-cols-md-3 g-3">
+            <aside class="col">
+                <article class="card h-100">
+                    <article class="card-body">
+                        <img src="https://static.wikia.nocookie.net/umamusume/images/0/06/IRL_Symboli_Rudolph.jpg/revision/latest?cb=20240707175659" class="card-img-top card-img-fixed mb-2" alt="Symboli Rudolf">
+                        <h3 class="card-title h5">Symboli Rudolf</h3>
+                        <p class="card-text small">Satsuki Sho, Derby, Kikuka Sho, Arima Kinen, Tenno Sho Prim, Japan Cup</p>
+                        <span class="badge text-bg-success text-wrap">O Imperador </span>
+                    </article>
                 </article>
-            </div>
-
-
-            <div class="col">
-                <article class="card h-100 shadow-sm">
-                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSKslgQPWig9p0UHdvKBPgplPSWkHiPXFPi8qksI7uoZPzcskgjw8hXw9g&s=10" class="card-img-top card-img-fixed" alt="Tokai Teio">
-                    <div class="card-body d-flex flex-column">
-                        <h5 class="card-title fw-bold">Tokai Teio</h5>
-                        <p class="card-text text-muted">Cavalo Milagroso</p>
-                        <strong>G1 VENCIDAS</strong>
-                        <p class="small flex-grow-1">Satsuki Shō (1991)  Tokyo Yūshun / Japanese Derby (1991) <br> Japan Cup (1992) Arima Kinen (1993)</p>
-                        <a href="#" class="btn btn-primary mt-2">Ver Perfil</a>
-                    </div>
+            </aside>
+            <aside class="col">
+                <article class="card h-100">
+                    <article class="card-body">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/c/cf/Mr_CB_1984_JC.jpg" class="card-img-top card-img-fixed mb-2" alt="Mr. C. B.">
+                        <h3 class="card-title h5">Mr. C. B.</h3>
+                        <p class="card-text small">Satsuki Sho, Japanese Derby, Kikuka Sho, Tenno Sho Outono</p>
+                        <span class="badge text-bg-warning text-wrap">Diretor da Grama </span>
+                    </article>
                 </article>
-            </div>
-
-
-            <div class="col">
-                <article class="card h-100 shadow-sm">
-                    <img src="https://upload.wikimedia.org/wikipedia/commons/7/74/Narita_Brian_19960309R1.jpg" class="card-img-top card-img-fixed" alt="Narita Brian">
-                    <div class="card-body d-flex flex-column">
-                        <h5 class="card-title fw-bold">Narita Brian</h5>
-                        <p class="card-text text-muted">O Monstro da Faixa de Sombra</p>
-                        <strong>G1 VENCIDAS</strong>
-                        <p class="small flex-grow-1">Asahi Hai Sansai Stakes (1993)  Satsuki Shō (1994) <br> Japanese Derby (1994)  Kikuka Shō (1994) <br> Arima Kinen (1994)</p>
-                        <a href="#" class="btn btn-primary mt-2">Ver Perfil</a>
-                    </div>
+            </aside>
+            <aside class="col">
+                <article class="card h-100">
+                    <article class="card-body">
+                        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT5U7-5uR5WraukMJ9Ui43e5AhiDUgxvDmEIU9J0DkIwtb4XEbjHFGfqqhI&s=10" class="card-img-top card-img-fixed mb-2" alt="Tamamo Cross">
+                        <h3 class="card-title h5">Tamamo Cross</h3>
+                        <p class="card-text small">Tenno Sho Primavera, Takarazuka Kinen, Tenno Sho Outono</p>
+                        <span class="badge text-bg-danger text-wrap">Relâmpago Branco </span>
+                    </article>
                 </article>
-            </div>
-        </div>
+            </aside>
+        </article>
     </section>
 
-    <hr class="container">
-
-  
-    <section id="anos2000" class="container my-5">
-        <h2 class="fw-bold mb-4">ANOS 2000</h2>
-
-        <div class="row row-cols-1 row-cols-md-3 g-4 mb-4">
-
-            <div class="col">
-                <article class="card h-100 shadow-sm">
-                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRPsTF2hIK6s8bcOJKZ9NPcc_pwi-ChBYslQtqLzS0G5w&s=10" class="card-img-top card-img-fixed" alt="Deep Impact">
-                    <div class="card-body d-flex flex-column">
-                        <h5 class="card-title fw-bold">Deep Impact</h5>
-                        <p class="card-text text-muted">O Herói que Voava </p>
-                        <strong>G1 VENCIDAS</strong>
-                        <p class="small flex-grow-1">Satsuki Shō (2005) Japanese Derby (2005) <br>  Kikuka Shō (2005) Tennō Shō (Primavera) <br> (2006)  Takarazuka Kinen (2006)  Japan Cup (2006)  Arima Kinen (2006)</p>
-                        <a href="#" class="btn btn-primary mt-2">Ver Perfil</a>
-                    </div>
+    <section id="anos90" class="container py-4">
+        <h2 class="mb-4">Anos 90</h2>
+        <article class="row row-cols-1 row-cols-md-3 g-3">
+            <aside class="col">
+                <article class="card h-100">
+                    <article class="card-body">
+                        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTNboqwNLskCaUrcARi9fcENirqdq3zvNYZM5N919YrNXQ2694lmVmrI-8&s=10" class="card-img-top card-img-fixed mb-2" alt="Oguri Cap">
+                        <h3 class="card-title h5">Oguri Cap</h3>
+                        <p class="card-text small">Arima Kinen, Mile Championship, Yasuda Kinen</p>
+                        <span class="badge text-bg-success text-wrap">O Monstro Cinzento </span>
+                    </article>
                 </article>
-            </div>
-
- 
-            <div class="col">
-                <article class="card h-100 shadow-sm">
-                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTPYbMTqX4P3vEq76sbFyKfcey8Kfx7k79YNzXQbR-RQP0_4IqWYQTGu0A&s=10" class="card-img-top card-img-fixed" alt="T.M. Opera O">
-                    <div class="card-body d-flex flex-column">
-                        <h5 class="card-title fw-bold">T.M. Opera O</h5>
-                        <p class="card-text text-muted">O Soberano do Fim do Século </p>
-                        <strong>G1 VENCIDAS</strong>
-                        <p class="small flex-grow-1">Satsuki Shō (1999)  Tennō Shō (Primavera) (2000, 2001) <br> Takarazuka Kinen (2000) Tennō Shō (Outono) (2000)<br> Japan Cup (2000)  Arima Kinen (2000)</p>
-                        <a href="#" class="btn btn-primary mt-2">Ver Perfil</a>
-                    </div>
+            </aside>
+            <aside class="col">
+                <article class="card h-100">
+                    <article class="card-body">
+                        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSKslgQPWig9p0UHdvKBPgplPSWkHiPXFPi8qksI7uoZPzcskgjw8hXw9g&s=10" class="card-img-top card-img-fixed mb-2" alt="Tokai Teio">
+                        <h3 class="card-title h5">Tokai Teio</h3>
+                        <p class="card-text small">Satsuki Sho, Japanese Derby, Japan Cup, Arima Kinen</p>
+                        <span class="badge text-bg-warning text-wrap">Cavalo Milagroso </span>
+                    </article>
                 </article>
-            </div>
-
-
-            <div class="col">
-                <article class="card h-100 shadow-sm">
-                    <img src="https://upload.wikimedia.org/wikipedia/commons/1/15/Vodka%28horse%29_20070527R1.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original" class="card-img-top card-img-fixed" alt="Vodka">
-                    <div class="card-body d-flex flex-column">
-                        <h5 class="card-title fw-bold">Vodka</h5>
-                        <p class="card-text text-muted">A Égua Lendária </p>
-                        <strong>G1 VENCIDAS</strong>
-                        <p class="small flex-grow-1">Hanshin Juvenile Fillies (2006)  Japanese Derby (2007) <br> Yasuda Kinen (2008, 2009)  Tennō Shō (Outono) (2008)  <br> Victoria Mile (2009)  Japan Cup (2009)</p>
-                        <a href="#" class="btn btn-primary mt-2">Ver Perfil</a>
-                    </div>
+            </aside>
+            <aside class="col">
+                <article class="card h-100">
+                    <article class="card-body">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/7/74/Narita_Brian_19960309R1.jpg" class="card-img-top card-img-fixed mb-2" alt="Narita Brian">
+                        <h3 class="card-title h5">Narita Brian</h3>
+                        <p class="card-text small">Asahi Hai, Satsuki Sho, Derby, Kikuka Sho, Arima Kinen</p>
+                        <span class="badge text-bg-danger text-wrap">Monstro da Faixa de Sombra </span>
+                    </article>
                 </article>
-            </div>
-        </div>
+            </aside>
+        </article>
     </section>
 
-    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js" integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.min.js" integrity="sha384-0pUGZvbkm6XF6gxjEnlmuGrJXVbNuzT9qBBavbLwCsOGabYfZo0T0to5eqruptLy" crossorigin="anonymous"></script>
+    <section id="anos2000" class="container py-4">
+        <h2 class="mb-4">Anos 2000</h2>
+        <article class="row row-cols-1 row-cols-md-3 g-3">
+            <aside class="col">
+                <article class="card h-100">
+                    <article class="card-body">
+                        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRPsTF2hIK6s8bcOJKZ9NPcc_pwi-ChBYslQtqLzS0G5w&s=10" class="card-img-top card-img-fixed mb-2" alt="Deep Impact">
+                        <h3 class="card-title h5">Deep Impact</h3>
+                        <p class="card-text small">Triplice Coroa, Tenno Sho Prim, Takarazuka Kinen, Japan Cup, Arima Kinen</p>
+                        <span class="badge text-bg-success text-wrap">O Herói que Voava </span>
+                    </article>
+                </article>
+            </aside>
+            <aside class="col">
+                <article class="card h-100">
+                    <article class="card-body">
+                        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTPYbMTqX4P3vEq76sbFyKfcey8Kfx7k79YNzXQbR-RQP0_4IqWYQTGu0A&s=10" class="card-img-top card-img-fixed mb-2" alt="T.M. Opera O">
+                        <h3 class="card-title h5">T.M. Opera O</h3>
+                        <p class="card-text small">Satsuki Sho, Tenno Shō Prim, Takarazuka, Tenno Sho Out, Japan Cup, Arima</p>
+                        <span class="badge text-bg-warning text-wrap">Soberano do Fim do Século </span>
+                    </article>
+                </article>
+            </aside>
+            <aside class="col">
+                <article class="card h-100">
+                    <article class="card-body">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/1/15/Vodka%28horse%29_20070527R1.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original" class="card-img-top card-img-fixed mb-2" alt="Vodka">
+                        <h3 class="card-title h5">Vodka</h3>
+                        <p class="card-text small">Hanshin JF , Japanese Derby , Yasuda Kinen (, Tenno Sho Out, Victoria Mile, Japan Cup .</p>
+                        <span class="badge text-bg-danger text-wrap">A Égua Lendária </span>
+                    </article>
+                </article>
+            </aside>
+        </article>
+    </section>
+
+    <section class="container py-4">
+        <h2 class="mb-4">Curiosidades e Regras JRA</h2>
+        <article class="alert alert-success" role="alert">
+            Tríplice Coroa Clássica: Conquistada apenas por cavalos de 3 anos que vencem no mesmo ano o Satsuki Sho, o Japanese Derby e o Kikuka Sho.
+        </article>
+        <article class="alert alert-warning" role="alert">
+            Grand Prix: O Takarazuka Kinen e o Arima Kinen são corridas especiais onde os fãs votam para escolher quais cavals devem participar.
+        </article>
+        <article class="alert alert-danger" role="alert">
+            Grado 1 / G1: O nível máximo de competição no turfe mundial, reunindo apenas os melhores PSI da temporada.
+        </article>
+    </section>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
 </body>
 </html>
