@@ -27,7 +27,7 @@ function salvarMaquinas(maquinas) {
 }
 
 //Script para exclusão de registros
-Function removerMaquina(id) {
+function removerMaquina(id) {
     const maquinas = carregarDados();
     const indice = maquinas.findIndex((m)=>m.id === id);
     if(indice === -1){

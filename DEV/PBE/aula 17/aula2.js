@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 const busca = require('./aula1')
 
 function buscarPorId(maquinas, id) {
@@ -11,4 +12,19 @@ const busca1 = buscarPorId(lista, 2);
 console.log("Buscar ID 2:", busca1 ? busca1.nome : "Maquina nao encontrada.")
 
 const busca2 = buscarPorId(lista, 99);
+=======
+const busca = require('./aula1')
+
+function buscarPorId(maquinas, id) {
+    const encontrada = maquinas.find((m) => m.id === id);
+    return encontrada ?? null;
+}
+
+const lista = busca.carregarDados();
+
+const busca1 = buscarPorId(lista, 2);
+console.log("Buscar ID 2:", busca1 ? busca1.nome : "Maquina nao encontrada.")
+
+const busca2 = buscarPorId(lista, 99);
+>>>>>>> 7e0791cbb54bd9c56076c95972bc32080f0670bb
 console.log("Buscar ID 99:", busca2 ? busca2.nome : "Maquina nao encontrada.")
