@@ -1,27 +1,3 @@
-<<<<<<< HEAD
-[
-  {
-    "id": 1,
-    "nome": "Torno CNC",
-    "setor": "Usinagem",
-    "status": "operacional"
-  },
-  {
-    "id": 2,
-    "nome": "Fresadora Ferramenteira",
-    "setor": "Usinagem",
-    "status": "manutencao"
-  },
-  {
-    "id": 3,
-    "nome": "Prensa 50T",
-    "setor": "Estamparia",
-    "status": "operacional"
-  }
- 
-]
-
-=======
 [
   {
     "id": 1,
@@ -42,4 +18,3 @@
     "status": "operacional"
   }
 ]
->>>>>>> 7e0791cbb54bd9c56076c95972bc32080f0670bb
