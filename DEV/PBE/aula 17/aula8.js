@@ -26,25 +26,39 @@ function salvarMaquinas(maquinas) {
     fs.writeFileSync(lista, JSON.stringify(maquinas, null, 2), 'utf-8');
 }
 
-//Script para exclusão de registros
+// Função principal para excluir uma máquina da lista usando o 'id' dela
 function removerMaquina(id) {
+    // Carrega todas as máquinas salvas no arquivo para a memória
     const maquinas = carregarDados();
-    const indice = maquinas.findIndex((m)=>m.id === id);
-    if(indice === -1){
+
+    // Procura a posição (índice: 0, 1, 2...) da máquina que tem o 'id' informado
+    // Se não achar nenhuma, o .findIndex() devolve -1
+    const indice = maquinas.findIndex((m) => m.id === id);
+
+    // Se o índice for -1, significa que a máquina não existe, então avisa e encerra a função
+    if (indice === -1) {
         console.warn(`[aviso] nenhuma maquina encontrada com o id ${id}. Nada a ser removido`);
-        return false;
+        return false; // Retorna 'false' indicando que nada foi apagado
     }
     
-    //Remove 1 item a partir do indice encontrado
+    // O método .splice(indice, 1) remove 1 item da lista exatamente na posição 'indice' encontrada
+    // Ele devolve um array com os itens apagados; os colchetes [maquinaRemovida] (desestruturação)
+    // já extraem esse único objeto apagado para podermos mostrar o nome e o ID dele na mensagem abaixo
+    const [maquinaRemovida] = maquinas.splice(indice, 1);
 
-    const[maquinaRemovida] = maquinas.splice(indice,1);
-
+    // Salva a lista atualizada (agora sem a máquina removida) de volta no arquivo JSON no disco
     salvarMaquinas(maquinas);
+
+    // Exibe no console qual máquina foi excluída e retorna 'true' indicando sucesso
     console.log(`[sucesso] Maquina '${maquinaRemovida.nome}'(id: ${maquinaRemovida.id}) foi excluida`);
     return true;
 }
 
-//teste
-console.log("Teste - remover maquina")
-removerMaquina(5); // Remove a maquina 5
-removerMaquina(999); //teste 
+// Bloco de testes
+console.log("Teste - remover maquina");
+
+// Teste 1: Procura e apaga a máquina com ID 5 (se existir no JSON, será removida)
+removerMaquina(5);
+
+// Teste 2: Tenta apagar o ID 999 (inexistente) para testar o aviso de segurança
+removerMaquina(999);
